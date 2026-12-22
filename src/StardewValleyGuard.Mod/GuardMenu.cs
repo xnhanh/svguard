@@ -283,7 +283,7 @@ internal sealed partial class GuardMenu : GuardMenuBase
         }
         foreach (var t in _tabs) { strings.Add((t, "tab")); strings.Add((TabIntro(t), "giới thiệu tab")); }
         strings.AddRange(new[] { (RevertOnWarning, "cảnh báo"), ("Đặt lại tất cả", "nút"), ("Bảng điểm", "nút"), ("Hủy", "nút"), ("Lưu", "nút"),
-            ("BẬT", "nút"), ("TẮT", "nút"), ("Reset", "nút"), ("Đang đặt: ", "gợi ý"), ("Mặc định: ", "gợi ý"), ("(bấm Reset để về mặc định)", "gợi ý"), ("(đang là mặc định)", "gợi ý") });
+            ("BẬT", "nút"), ("TẮT", "nút"), ("Bấm lần nữa?", "nút"), ("Reset", "nút"), ("Đang đặt: ", "gợi ý"), ("Mặc định: ", "gợi ý"), ("(bấm Reset để về mặc định)", "gợi ý"), ("(đang là mặc định)", "gợi ý") });
         strings.AddRange(new[] { ("Tất cả", "nhật ký"), (EventCategory.Caught, "nhật ký"), (EventCategory.Action, "nhật ký"), (EventCategory.System, "nhật ký"), ("Người: Tất cả", "nhật ký"), ("Chỉ cảnh báo", "nhật ký"), ("Mọi mức", "nhật ký"), ("Xóa nhật ký", "nhật ký"), ("Hoàn tác", "nhật ký"), ("Chắc chắn?", "nhật ký"), ("[đã hoàn tác]", "nhật ký"), ("HH:mm:ss", "nhật ký"), ("Ngày 6, 15:20", "nhật ký") });
         foreach (var (s, w) in strings) if (s.Length > 0) Chars(s, small, w);
 
@@ -489,6 +489,18 @@ internal sealed partial class GuardMenu : GuardMenuBase
             if (idx == _selected) b.Draw(Game1.staminaRect, new Rectangle(row.X, row.Y + 2, row.Width, row.Height - 4), new Color(255, 225, 150) * 0.35f);
             else if (row.Contains(mouse)) b.Draw(Game1.staminaRect, new Rectangle(row.X, row.Y + 2, row.Width, row.Height - 4), Color.White * 0.25f);
 
+            if (idx == _confirmIdx)
+            {
+                // Đang chờ bấm lần hai để bật tính năng thử nghiệm: nền đỏ nhạt và viền đỏ quanh dòng
+                var box = new Rectangle(row.X, row.Y + 2, row.Width, row.Height - 4);
+                b.Draw(Game1.staminaRect, box, new Color(220, 60, 50) * 0.22f);
+                var red = new Color(190, 30, 30);
+                b.Draw(Game1.staminaRect, new Rectangle(box.X, box.Y, box.Width, 3), red);
+                b.Draw(Game1.staminaRect, new Rectangle(box.X, box.Bottom - 3, box.Width, 3), red);
+                b.Draw(Game1.staminaRect, new Rectangle(box.X, box.Y, 3, box.Height), red);
+                b.Draw(Game1.staminaRect, new Rectangle(box.Right - 3, box.Y, 3, box.Height), red);
+            }
+
             bool changed = DiffersFromDefault(idx);
             var control = new Rectangle(controlLeft, row.Y + 8, controlWidth, RowHeight - 16);
 
@@ -506,7 +518,8 @@ internal sealed partial class GuardMenu : GuardMenuBase
                 {
                     bool on = d.GetBool!();
                     Color tint = on ? (d.Danger ? new Color(240, 130, 120) : Green) : new Color(200, 200, 200);
-                    DrawButton(b, control, on ? "BẬT" : "TẮT", mouse, tint);
+                    if (idx == _confirmIdx) DrawButton(b, control, "Bấm lần nữa?", mouse, new Color(240, 100, 90));
+                    else DrawButton(b, control, on ? "BẬT" : "TẮT", mouse, tint);
                     _hits.Add(new Hit(control, HitKind.Toggle, idx));
                     break;
                 }
