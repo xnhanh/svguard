@@ -56,6 +56,7 @@ internal sealed partial class GuardMenu : GuardMenuBase
     private int _titleH, _lineH, _visibleRows;
     private int _hoverX, _hoverY;
     private int _selected = -1;
+    private int _confirmIdx = -1;   // dòng thử nghiệm đang chờ bấm lần hai để bật
     private int _editIdx = -1;          // ô số đang gõ tay (-1: không)
     private string _editText = "";
 
@@ -174,6 +175,8 @@ internal sealed partial class GuardMenu : GuardMenuBase
             if (onEdit.Bounds.Width > 0) return;   // bấm lại đúng ô đang gõ: giữ nguyên
             CommitEdit();                          // bấm chỗ khác: xác nhận số đã gõ
         }
+        int pending = _confirmIdx;   // bấm đi chỗ khác thì hủy việc chờ xác nhận bật tính năng thử nghiệm
+        _confirmIdx = -1;
         foreach (var h in _hits)
         {
             if (!h.Bounds.Contains(x, y)) continue;
@@ -182,7 +185,15 @@ internal sealed partial class GuardMenu : GuardMenuBase
             {
                 case HitKind.Tab: SelectTab(h.Index); break;
                 case HitKind.Edit: BeginEdit(h.Index); break;
-                case HitKind.Toggle: { var t = _all[h.Index]; t.SetBool!(!t.GetBool!()); _selected = h.Index; break; }
+                case HitKind.Toggle:
+                {
+                    var t = _all[h.Index];
+                    _selected = h.Index;
+                    // Tính năng thử nghiệm: bấm lần đầu chỉ hiện câu cảnh báo ở ô gợi ý, bấm lần nữa mới bật. Tắt thì không hỏi.
+                    if (t.RiskText != null && !t.GetBool!() && pending != h.Index) { _confirmIdx = h.Index; break; }
+                    t.SetBool!(!t.GetBool!());
+                    break;
+                }
                 case HitKind.Minus:
                 case HitKind.Plus:
                 {
@@ -576,11 +587,20 @@ internal sealed partial class GuardMenu : GuardMenuBase
         {
             var d = _all[show];
             string tip = string.IsNullOrEmpty(d.Tip) ? d.Label : d.Tip;
-            var lines = WrapLines(d.Label + ": " + tip, textW, Game1.smallFont, HintLines - 1);
-            for (int k = 0; k < lines.Count; k++) HintLine(lines[k], k, Game1.textColor);
-            string state = $"Đang đặt: {d.ValueText()}   |   Mặc định: {_defaults[show].ValueText()}" + (DiffersFromDefault(show) ? "   (bấm Reset để về mặc định)" : "   (đang là mặc định)");
-            if (_editIdx == show) state = $"Gõ số từ {d.FormatNumber(d.Min)} tới {d.FormatNumber(d.Max)}: Enter xác nhận, Esc hủy";
-            HintLine(Fit(state, textW, Game1.smallFont), lines.Count, Ink);
+            if (_confirmIdx == show && d.RiskText != null)
+            {
+                // Đang chờ bấm lần hai để bật tính năng thử nghiệm: ô gợi ý chỉ hiện câu cảnh báo (đỏ), mô tả quay lại khi bỏ qua.
+                var warn = WrapLines(d.RiskText, textW, Game1.smallFont, HintLines);
+                for (int k = 0; k < warn.Count; k++) HintLine(warn[k], k, Color.DarkRed);
+            }
+            else
+            {
+                var lines = WrapLines(d.Label + ": " + tip, textW, Game1.smallFont, HintLines - 1);
+                for (int k = 0; k < lines.Count; k++) HintLine(lines[k], k, Game1.textColor);
+                string state = $"Đang đặt: {d.ValueText()}   |   Mặc định: {_defaults[show].ValueText()}" + (DiffersFromDefault(show) ? "   (bấm Reset để về mặc định)" : "   (đang là mặc định)");
+                if (_editIdx == show) state = $"Gõ số từ {d.FormatNumber(d.Min)} tới {d.FormatNumber(d.Max)}: Enter xác nhận, Esc hủy";
+                HintLine(Fit(state, textW, Game1.smallFont), lines.Count, Ink);
+            }
         }
         else
         {

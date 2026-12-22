@@ -61,6 +61,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         helper.ConsoleCommands.Add("svguard", "Stardew Valley Guard. Gõ 'svguard help' để xem lệnh.", OnCommand);
 
         Monitor.Log($"Stardew Valley Guard đã tải. Chế độ cảnh báo: {_config.Mode} (chỉ báo và ghi log; không liên quan tới phản ứng). {ReactionSummary()}. Chỉ hoạt động trên máy host.", LogLevel.Info);
+        WarnExperimentalOn();
     }
 
     private GuardEngine NewEngine()
@@ -122,6 +123,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
             Monitor.Log("Đã đổi luật bật/tắt: sổ cái và điểm đã được làm mới.", LogLevel.Info);
         }
         ApplyAllowedModsToAll();   // bật tắt danh sách mod được phép có hiệu lực ngay
+        WarnExperimentalOn();
         Monitor.Log("Đã lưu cài đặt Stardew Valley Guard" + (fixedValues ? " (một số giá trị vô lý đã được sửa)" : "") + ".", LogLevel.Info);
         if (Context.IsWorldReady && !Context.IsMainPlayer)
             Monitor.Log("Bạn không phải host của ván này nên cài đặt chỉ được lưu, không có tác dụng ở ván này.", LogLevel.Info);

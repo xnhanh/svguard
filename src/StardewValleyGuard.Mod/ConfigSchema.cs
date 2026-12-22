@@ -21,6 +21,8 @@ internal sealed class OptionDef
     public string Unit = "";
     /// <summary>Dòng tiêu đề nhóm nhỏ hay dòng thường dễ gây hại (hiện nhãn đỏ).</summary>
     public bool Danger;
+    /// <summary>Không rỗng: bật dòng này (Bool) là tính năng thử nghiệm; menu hỏi lại một lần bằng câu này trước khi bật, và lúc Lưu mod ghi cảnh báo vào log.</summary>
+    public string? RiskText;
 
     public Func<bool>? GetBool;
     public Action<bool>? SetBool;
@@ -267,6 +269,17 @@ internal static class ConfigSchema
             () => D().AutoWaterMaxWithCan, v => D().AutoWaterMaxWithCan = (int)v, 1, 300, 5, true);
         Num("Iridium tăng nhanh từ", "Số món chất lượng Iridium tăng trong một lần chụp (cộng đồ không rõ nguồn) thì tính.", "món",
             () => D().IridiumBurst, v => D().IridiumBurst = (int)v, 1, 200, 1, true);
+        // Tính năng thử nghiệm: bật lên có thể bắt nhầm hoặc trừ nhầm tiền người chơi, nên menu hỏi lại trước khi bật.
+        const string MoneyRisk = "Tính năng thử nghiệm: có thể bắt nhầm hoặc trừ nhầm tiền người chơi. Bấm lần nữa để bật.";
+        const string ThingRisk = "Tính năng thử nghiệm: có thể bắt nhầm hoặc phạt nhầm đồ của người chơi. Bấm lần nữa để bật.";
+        var moneyLabels = new HashSet<string> { "Bật phạt tiền", "Thu nợ thẳng từ ví", "Trừ dần nợ", "Phạt cây không hủy được" };
+        var thingLabels = new HashSet<string> { "Máy chạy chậm hơn", "Cây không lớn một số đêm", "Vật nuôi kém hơn", "Cho phép luật thử nghiệm cộng điểm và phạt" };
+        foreach (var o in l)
+        {
+            if (o.Kind != OptionKind.Bool) continue;
+            if (moneyLabels.Contains(o.Label)) o.RiskText = MoneyRisk;
+            else if (thingLabels.Contains(o.Label) || o.Label.StartsWith("[Thử nghiệm]")) o.RiskText = ThingRisk;
+        }
         return l;
     }
 

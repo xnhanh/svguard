@@ -139,3 +139,19 @@ internal sealed partial class ModEntry
         return a.Count == 0 ? "phản ứng: không có (chỉ ghi nhận và báo)" : "phản ứng đang BẬT: " + string.Join(", ", a);
     }
 }
+
+internal sealed partial class ModEntry
+{
+    /// <summary>Ghi một dòng cảnh báo vào log SMAPI nếu có tính năng thử nghiệm đang bật (lúc tải mod và mỗi khi Lưu cài đặt).</summary>
+    private void WarnExperimentalOn()
+    {
+        var o = _config.Detection;
+        bool debtMatters = o.EnableStealthRevert || o.EnableMovementFine;   // nợ và thu nợ chỉ có tác dụng khi có phản ứng tiền
+        var on = ConfigSchema.Build(() => _config)
+            .Where(d => d.RiskText != null && d.Kind == OptionKind.Bool && d.GetBool!())
+            .Where(d => debtMatters || (d.Label != "Trừ dần nợ" && d.Label != "Thu nợ thẳng từ ví"))
+            .Select(d => d.Label).ToList();
+        if (on.Count == 0) return;
+        Monitor.Log("Cảnh báo: đang bật tính năng thử nghiệm, có thể bắt nhầm hoặc trừ nhầm tiền người chơi: " + string.Join(", ", on) + ". Tắt trong menu (phím ~), tab Luật hoặc Phản ứng.", LogLevel.Warn);
+    }
+}
