@@ -1,0 +1,24 @@
+using System.Globalization;
+
+namespace StardewValleyGuard.Core;
+
+/// <summary>Mọi chuỗi hiển thị cho host nằm ở đây để sau này dễ dịch.</summary>
+public static class Messages
+{
+    public static string Gold(long g) => g.ToString("N0", CultureInfo.InvariantCulture).Replace(',', '.') + "g";
+
+    public static string Time(int timeOfDay)
+    {
+        int t = timeOfDay % 2400;
+        return $"{t / 100:00}:{t % 100:00}";
+    }
+
+    public static string LevelName(ScoreLevel level) => level switch
+    {
+        ScoreLevel.Low => "thấp",
+        ScoreLevel.Medium => "trung bình",
+        ScoreLevel.High => "cao",
+        ScoreLevel.VeryHigh => "rất cao",
+        _ => "không",
+    };
+}

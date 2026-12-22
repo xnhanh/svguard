@@ -1,0 +1,13 @@
+{
+  "Name": "Stardew Valley Guard",
+  "Author": "Nhanh",
+  "Version": "0.1.0",
+  "Description": "Host-side anti-cheat for Stardew Valley multiplayer: detects common cheats (e.g. CJB Cheats Menu) and neutralizes their gains in the shared world. All reactions are off by default; it never kicks automatically.",
+  "UniqueID": "Nhanh.StardewValleyGuard",
+  "EntryDll": "StardewValleyGuard.dll",
+  "MinimumApiVersion": "4.0.0",
+  "Dependencies": [
+    { "UniqueID": "spacechase0.GenericModConfigMenu", "IsRequired": false }
+  ],
+  "UpdateKeys": [ "GitHub:xnhanh/svguard" ]
+}

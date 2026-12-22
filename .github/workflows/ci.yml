@@ -1,0 +1,12 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+      # Chỉ build và test Core: dự án Mod cần file game nên không build trên CI.
+      - run: dotnet test tests/StardewValleyGuard.Tests
