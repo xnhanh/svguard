@@ -68,11 +68,14 @@ public sealed class MoneyCreationRule : IRule
             TimeOfDay = m.TimeOfDay,
             Points = points,
             Revert = RevertAction.Money(m.Gold),
-            Summary = $"{m.FarmerName}: tiền +{Messages.Gold(m.Gold)} không rõ nguồn",
-            Explanation =
+            Summary = Loc.T($"{m.FarmerName}: tiền +{Messages.Gold(m.Gold)} không rõ nguồn", $"{m.FarmerName}: +{Messages.Gold(m.Gold)} money with no known source"),
+            Explanation = Loc.T(
                 $"Lúc {Messages.Time(m.TimeOfDay)} (ngày chơi thứ {m.GameDay}), tiền của {m.FarmerName} tăng {Messages.Gold(m.Gold)} " +
                 $"nhưng không ghép được với đồ vừa bán hay tiền giao hàng cuối ngày. {m.SourcesTried} " +
-                $"Điểm: {Messages.Gold(m.Gold)} / {_o.MoneyGoldPerPoint:0} = {points:0.0}."
+                $"Điểm: {Messages.Gold(m.Gold)} / {_o.MoneyGoldPerPoint:0} = {points:0.0}.",
+                $"At {Messages.Time(m.TimeOfDay)} (game day {m.GameDay}), {m.FarmerName}'s money rose by {Messages.Gold(m.Gold)} " +
+                $"but it can't be matched to items just sold or end-of-day shipping money. {m.SourcesTried} " +
+                $"Points: {Messages.Gold(m.Gold)} / {_o.MoneyGoldPerPoint:0} = {points:0.0}.")
         };
     }
 }
@@ -95,12 +98,12 @@ public sealed class ItemCreationRule : IRule
         if (_o.ItemWeightOverrides.TryGetValue(it.ItemId, out var w))
         {
             weight = w;
-            weightNote = $"hệ số riêng {w:0.##}";
+            weightNote = Loc.T($"hệ số riêng {w:0.##}", $"custom weight {w:0.##}");
         }
         else if (ItemCategories.IsMineral(it.Category) && it.UnitValue >= _o.MineralFullWeightMinUnitValue)
         {
             weight = 1.0;
-            weightNote = $"khoáng sản/đá quý giá trị cao (từ {_o.MineralFullWeightMinUnitValue:0}g mỗi món): hệ số 1";
+            weightNote = Loc.T($"khoáng sản/đá quý giá trị cao (từ {_o.MineralFullWeightMinUnitValue:0}g mỗi món): hệ số 1", $"high-value mineral/gem (from {_o.MineralFullWeightMinUnitValue:0}g each): weight 1");
         }
         else if (ItemCategories.IsCommon(it.Category)
                  && (!_o.GatherAllowanceByLocation || ItemCategories.CanGatherAt(it.Category, it.Kind)))
@@ -109,12 +112,12 @@ public sealed class ItemCreationRule : IRule
             int excess = it.Count - burst;
             double weighted = burst * _o.CommonItemWeight + excess;
             weight = weighted / it.Count;
-            weightNote = $"đồ kiếm được khi chơi: {burst} món đầu hệ số {_o.CommonItemWeight:0.##}, phần vượt {excess} món hệ số 1";
+            weightNote = Loc.T($"đồ kiếm được khi chơi: {burst} món đầu hệ số {_o.CommonItemWeight:0.##}, phần vượt {excess} món hệ số 1", $"item gathered while playing: first {burst} weight {_o.CommonItemWeight:0.##}, the other {excess} weight 1");
         }
         else
         {
             weight = 1.0;
-            weightNote = ItemCategories.IsCommon(it.Category) && _o.GatherAllowanceByLocation ? $"hệ số 1: loại đồ này không kiếm được ở loại địa điểm {it.Kind}" : "hệ số 1";
+            weightNote = ItemCategories.IsCommon(it.Category) && _o.GatherAllowanceByLocation ? Loc.T($"hệ số 1: loại đồ này không kiếm được ở loại địa điểm {it.Kind}", $"weight 1: this kind of item can't be gathered at a {it.Kind} location") : Loc.T("hệ số 1", "weight 1");
         }
 
         double value = unit * it.Count;
@@ -129,11 +132,14 @@ public sealed class ItemCreationRule : IRule
             TimeOfDay = it.TimeOfDay,
             Points = points,
             Revert = RevertAction.Item(it.ItemId, it.Count),
-            Summary = $"{it.FarmerName}: +{it.Count} {it.ItemName} không rõ nguồn",
-            Explanation =
+            Summary = Loc.T($"{it.FarmerName}: +{it.Count} {it.ItemName} không rõ nguồn", $"{it.FarmerName}: +{it.Count} {it.ItemName} with no known source"),
+            Explanation = Loc.T(
                 $"Lúc {Messages.Time(it.TimeOfDay)} (ngày chơi thứ {it.GameDay}), túi của {it.FarmerName} tăng {it.Count} {it.ItemName} ({it.ItemId}) " +
                 $"tại {it.Location}, nhưng không ghép được với rương, đồ rơi, tiền vừa tiêu hay đồ vừa mất. {it.SourcesTried} " +
-                $"Điểm: giá trị {value:0} × ({weightNote}) / {_o.ItemGoldPerPoint:0} = {points:0.0}."
+                $"Điểm: giá trị {value:0} × ({weightNote}) / {_o.ItemGoldPerPoint:0} = {points:0.0}.",
+                $"At {Messages.Time(it.TimeOfDay)} (game day {it.GameDay}), {it.FarmerName}'s inventory rose by {it.Count} {it.ItemName} ({it.ItemId}) " +
+                $"at {it.Location}, but it can't be matched to a chest, a drop, money just spent or items just lost. {it.SourcesTried} " +
+                $"Points: value {value:0} × ({weightNote}) / {_o.ItemGoldPerPoint:0} = {points:0.0}.")
         };
     }
 }
@@ -159,12 +165,16 @@ public sealed class QiGemCreationRule : IRule
             TimeOfDay = g.TimeOfDay,
             Points = points,
             Revert = RevertAction.QiGems(g.Count),
-            Summary = $"{g.FarmerName}: Đá quý của Qi +{g.Count} không rõ nguồn",
-            Explanation =
+            Summary = Loc.T($"{g.FarmerName}: Đá quý của Qi +{g.Count} không rõ nguồn", $"{g.FarmerName}: +{g.Count} Qi Gems with no known source"),
+            Explanation = Loc.T(
                 $"Lúc {Messages.Time(g.TimeOfDay)} (ngày chơi thứ {g.GameDay}), Đá quý của Qi của {g.FarmerName} tăng {g.Count} tại {g.Location}, " +
                 $"nhưng không ghép được với phần thưởng đơn đặt hàng đặc biệt của Qi, sự kiện nhận Đá quý của đội, " +
                 $"Đá quý rơi/rương vừa biến mất ở địa điểm đó hay hạn mức nhặt nhỏ. {g.SourcesTried} " +
-                $"Điểm: {g.Count} × {_o.QiGemPointsPerGem:0.##} = {points:0.0}."
+                $"Điểm: {g.Count} × {_o.QiGemPointsPerGem:0.##} = {points:0.0}.",
+                $"At {Messages.Time(g.TimeOfDay)} (game day {g.GameDay}), {g.FarmerName}'s Qi Gems rose by {g.Count} at {g.Location}, " +
+                $"but it can't be matched to a special Qi order reward, a team Qi Gem event, " +
+                $"Qi Gems that just disappeared from a drop or chest at that location, or the small pickup allowance. {g.SourcesTried} " +
+                $"Points: {g.Count} × {_o.QiGemPointsPerGem:0.##} = {points:0.0}.")
         };
     }
 }

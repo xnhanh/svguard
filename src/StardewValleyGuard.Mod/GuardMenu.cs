@@ -237,14 +237,14 @@ internal sealed partial class GuardMenu : GuardMenuBase
         ClampScroll();
     }
 
-    private const string RevertOnWarning = "ĐANG BẬT: chỉ tiền, chỉ ví riêng. Có thể hủy nhầm nếu luật bắt nhầm; tha nợ bằng lệnh svguard revert forgive.";
+    private static string RevertOnWarning => Loc.T("ĐANG BẬT: chỉ tiền, chỉ ví riêng. Có thể hủy nhầm nếu luật bắt nhầm; tha nợ bằng lệnh svguard revert forgive.", "ON: money only, separate wallets only. It can revert by mistake if a rule gives a false alarm; forgive debt with: svguard revert forgive.");
 
     private static string TabIntro(string tab) => tab switch
     {
-        "Cơ bản" => "Những thứ host hay đổi nhất. Rê chuột vào một dòng để xem giải thích.",
-        "Luật" => "Mod đang theo dõi những gì. Tắt luật nào thì mod bỏ qua loại gian lận đó.",
-        "Phản ứng" => "Hủy tiền gian lận là tính năng chính, mặc định TẮT, host tự bật. Có thể hủy nhầm; hoàn tác ở tab Nhật ký. Nợ và phạt tiền còn thử nghiệm.",
-        _ => "Ngưỡng và hạn mức ít khi cần đổi. Chấm cam là dòng đã khác mặc định.",
+        "Cơ bản" => Loc.T("Những thứ host hay đổi nhất. Rê chuột vào một dòng để xem giải thích.", "What the host changes most often. Hover over a row to read its explanation."),
+        "Luật" => Loc.T("Mod đang theo dõi những gì. Tắt luật nào thì mod bỏ qua loại gian lận đó.", "What the mod watches for. Turn a rule off and the mod ignores that kind of cheat."),
+        "Phản ứng" => Loc.T("Hủy tiền gian lận là tính năng chính, mặc định TẮT, host tự bật. Có thể hủy nhầm; hoàn tác ở tab Nhật ký. Nợ và phạt tiền còn thử nghiệm.", "Reverting cheated money is the main feature: OFF by default, the host turns it on. It can revert by mistake; undo it in the Log tab. Debt and money fines are still experimental."),
+        _ => Loc.T("Ngưỡng và hạn mức ít khi cần đổi. Chấm cam là dòng đã khác mặc định.", "Thresholds and limits that rarely need changing. An orange dot marks a row that differs from the default."),
     };
 
     /// <summary>Tay cầm: B đóng menu, hai nút vai đổi tab. (Menu thiết kế cho chuột; host chơi bằng tay cầm nên dùng phím hoặc chuột.)</summary>
@@ -263,6 +263,23 @@ internal sealed partial class GuardMenu : GuardMenuBase
     /// </summary>
     public List<string> Audit()
     {
+        // Đo cả hai ngôn ngữ: chữ tiếng Anh có độ dài khác nên có thể tràn ở chỗ tiếng Việt vừa.
+        var all = new List<string>();
+        bool saved = Loc.English;
+        try
+        {
+            foreach (bool english in new[] { false, true })
+            {
+                Loc.English = english;
+                foreach (var p in AuditOne()) all.Add(english ? "[EN] " + p : p);
+            }
+        }
+        finally { Loc.English = saved; Relayout(); }
+        return all;
+    }
+
+    private List<string> AuditOne()
+    {
         var problems = new List<string>();
         var small = Game1.smallFont;
         var saved = (width, height, xPositionOnScreen, yPositionOnScreen);
@@ -278,7 +295,7 @@ internal sealed partial class GuardMenu : GuardMenuBase
         var strings = new List<(string, string)>();
         foreach (var d in _all)
         {
-            strings.Add((d.Label, "nhãn")); strings.Add((d.Tip, "gợi ý")); strings.Add((d.Unit, "đơn vị"));
+            strings.Add((d.Text, "nhãn")); strings.Add((d.TipText, "gợi ý")); strings.Add((d.UnitText, "đơn vị"));
             foreach (var c in d.Choices) strings.Add((d.ChoiceLabel(c), "lựa chọn"));
         }
         foreach (var t in _tabs) { strings.Add((t, "tab")); strings.Add((TabIntro(t), "giới thiệu tab")); }
@@ -321,13 +338,13 @@ internal sealed partial class GuardMenu : GuardMenuBase
                 var d = _all[i];
                 if (d.Kind == OptionKind.Section)
                 {
-                    if (W(d.Label) > _rowsRight - _inner.Left - 8) Add($"[{at}] tiêu đề nhóm \"{d.Label}\" bị cắt");
+                    if (W(d.Text) > _rowsRight - _inner.Left - 8) Add($"[{at}] tiêu đề nhóm \"{d.Text}\" bị cắt");
                     continue;
                 }
-                if (Truncated(WrapLines(d.Label, _labelW, small, 2), d.Label)) Add($"[{at}] nhãn \"{d.Label}\" cần quá 2 dòng ở cột {_labelW}px");
-                string tip = string.IsNullOrEmpty(d.Tip) ? d.Label : d.Tip;
-                string full = d.Label + ": " + tip;
-                if (Truncated(WrapLines(full, hintW, small, HintLines - 1), full)) Add($"[{at}] gợi ý của \"{d.Label}\" cần quá {HintLines - 1} dòng");
+                if (Truncated(WrapLines(d.Text, _labelW, small, 2), d.Text)) Add($"[{at}] nhãn \"{d.Text}\" cần quá 2 dòng ở cột {_labelW}px");
+                string tip = string.IsNullOrEmpty(d.TipText) ? d.Text : d.TipText;
+                string full = d.Text + ": " + tip;
+                if (Truncated(WrapLines(full, hintW, small, HintLines - 1), full)) Add($"[{at}] gợi ý của \"{d.Text}\" cần quá {HintLines - 1} dòng");
 
                 float inside = _controlW - 16;
                 switch (d.Kind)
@@ -339,8 +356,8 @@ internal sealed partial class GuardMenu : GuardMenuBase
                         float room = _controlW - 2 * 52 - 12;
                         foreach (double v in new[] { d.Min, d.Max, d.GetNum!() })
                         {
-                            string text = d.FormatNumber(v) + (d.Unit.Length > 0 ? " " + d.Unit : "");
-                            if (W(text) > room) Add($"[{at}] giá trị \"{text}\" của \"{d.Label}\" rộng {W(text):0}px > chỗ {room:0}px");
+                            string text = d.FormatNumber(v) + (d.UnitText.Length > 0 ? " " + d.UnitText : "");
+                            if (W(text) > room) Add($"[{at}] giá trị \"{text}\" của \"{d.Text}\" rộng {W(text):0}px > chỗ {room:0}px");
                         }
                         break;
                     }
@@ -348,12 +365,12 @@ internal sealed partial class GuardMenu : GuardMenuBase
                         foreach (var c in d.Choices)
                         {
                             string text = "< " + d.ChoiceLabel(c) + " >";
-                            if (W(text) > inside) Add($"[{at}] lựa chọn \"{text}\" của \"{d.Label}\" rộng {W(text):0}px > {inside:0}px");
+                            if (W(text) > inside) Add($"[{at}] lựa chọn \"{text}\" của \"{d.Text}\" rộng {W(text):0}px > {inside:0}px");
                         }
                         break;
                 }
                 string state = $"Đang đặt: {d.ValueText()}   |   Mặc định: {_defaults[i].ValueText()}   (bấm Reset để về mặc định)";
-                if (W(state) > hintW) Add($"[{at}] dòng \"Đang đặt\" của \"{d.Label}\" rộng {W(state):0}px > {hintW:0}px");
+                if (W(state) > hintW) Add($"[{at}] dòng \"Đang đặt\" của \"{d.Text}\" rộng {W(state):0}px > {hintW:0}px");
             }
 
             {
@@ -441,11 +458,11 @@ internal sealed partial class GuardMenu : GuardMenuBase
         int left = _inner.Left, right = _inner.Right;
 
         // Tiêu đề và một dòng cho biết cách dùng (hoặc cảnh báo không phải host)
-        Utility.drawTextWithShadow(b, Fit("Stardew Valley Guard: cài đặt", _inner.Width, Game1.dialogueFont), Game1.dialogueFont,
+        Utility.drawTextWithShadow(b, Fit(Loc.T("Stardew Valley Guard: cài đặt", "Stardew Valley Guard: settings"), _inner.Width, Game1.dialogueFont), Game1.dialogueFont,
             new Vector2(left, _inner.Top), Game1.textColor);
         string usage = _isHost
-            ? "Bấm trái vào nút để đổi giá trị, bấm vào con số để gõ số (Enter xác nhận). Bấm phải hoặc giữ Shift: bước lớn. Q/E: đổi tab. Esc: đóng không lưu. Xong thì bấm Lưu."
-            : "Bạn không phải host của ván này: cài đặt chỉ được lưu, không có tác dụng ở ván này.";
+            ? Loc.T("Bấm trái vào nút để đổi giá trị, bấm vào con số để gõ số (Enter xác nhận). Bấm phải hoặc giữ Shift: bước lớn. Q/E: đổi tab. Esc: đóng không lưu. Xong thì bấm Lưu.", "Left-click a button to change the value, click a number to type it (Enter confirms). Right-click or hold Shift for big steps. Q/E: switch tab. Esc: close without saving. Press Save when done.")
+            : Loc.T("Bạn không phải host của ván này: cài đặt chỉ được lưu, không có tác dụng ở ván này.", "You are not the host of this game: settings are only saved, they have no effect in this game.");
         var usageLines = _usageLines == 0 ? new List<string>() : WrapLines(usage, _inner.Width, Game1.smallFont, _usageLines);
         for (int k = 0; k < usageLines.Count; k++)
             Utility.drawTextWithShadow(b, usageLines[k], Game1.smallFont, new Vector2(left, _inner.Top + _titleH + 4 + k * _lineH), _isHost ? Ink : Color.DarkRed);
@@ -457,7 +474,7 @@ internal sealed partial class GuardMenu : GuardMenuBase
         {
             var r = new Rectangle(left + t * (tabW + TabGap), tabY, tabW, TabHeight);
             bool active = t == _tab;
-            string label = _tabs[t];
+            string label = Loc.Tr(_tabs[t]);
             DrawButton(b, r, label, mouse, active ? new Color(255, 225, 150) : new Color(210, 200, 190));
             if (active) b.Draw(Game1.staminaRect, new Rectangle(r.X + 8, r.Bottom - 6, r.Width - 16, 4), Brown);
             if (TabHasUnsaved(_tabs[t])) b.Draw(Game1.staminaRect, new Rectangle(r.Right - 22, r.Y + (TabHeight - 10) / 2, 10, 10), Orange);   // chấm nhỏ: có thay đổi chưa lưu
@@ -479,7 +496,7 @@ internal sealed partial class GuardMenu : GuardMenuBase
 
             if (d.Kind == OptionKind.Section)
             {
-                string title = Fit(d.Label, row.Width, Game1.smallFont);
+                string title = Fit(d.Text, row.Width, Game1.smallFont);
                 float th = Game1.smallFont.MeasureString(title).Y;
                 Utility.drawTextWithShadow(b, title, Game1.smallFont, new Vector2(row.X + 4, row.Bottom - 8 - th), Brown);
                 b.Draw(Game1.staminaRect, new Rectangle(row.X, row.Bottom - 6, row.Width, 3), Brown * 0.5f);
@@ -507,7 +524,7 @@ internal sealed partial class GuardMenu : GuardMenuBase
             // Chấm cam: khác mặc định
             if (changed) b.Draw(Game1.staminaRect, new Rectangle(row.X + 8, row.Y + RowHeight / 2 - 4, 8, 8), Orange);
             Color labelColor = d.Danger && d.Kind == OptionKind.Bool && d.GetBool!() ? Color.DarkRed : Game1.textColor;
-            var labelLines = WrapLines(d.Label, _labelW, Game1.smallFont, 2);
+            var labelLines = WrapLines(d.Text, _labelW, Game1.smallFont, 2);
             float labelTop = row.Y + (RowHeight - labelLines.Count * _lineH) / 2f;
             for (int k = 0; k < labelLines.Count; k++)
                 Utility.drawTextWithShadow(b, labelLines[k], Game1.smallFont, new Vector2(row.X + 26, labelTop + k * _lineH), labelColor);
@@ -518,8 +535,8 @@ internal sealed partial class GuardMenu : GuardMenuBase
                 {
                     bool on = d.GetBool!();
                     Color tint = on ? (d.Danger ? new Color(240, 130, 120) : Green) : new Color(200, 200, 200);
-                    if (idx == _confirmIdx) DrawButton(b, control, "Bấm lần nữa?", mouse, new Color(240, 100, 90));
-                    else DrawButton(b, control, on ? "BẬT" : "TẮT", mouse, tint);
+                    if (idx == _confirmIdx) DrawButton(b, control, Loc.T("Bấm lần nữa?", "Click again?"), mouse, new Color(240, 100, 90));
+                    else DrawButton(b, control, on ? Loc.T("BẬT", "ON") : Loc.T("TẮT", "OFF"), mouse, tint);
                     _hits.Add(new Hit(control, HitKind.Toggle, idx));
                     break;
                 }
@@ -599,7 +616,7 @@ internal sealed partial class GuardMenu : GuardMenuBase
         else if (show >= 0 && show < _all.Count)
         {
             var d = _all[show];
-            string tip = string.IsNullOrEmpty(d.Tip) ? d.Label : d.Tip;
+            string tip = string.IsNullOrEmpty(d.TipText) ? d.Text : d.TipText;
             if (_confirmIdx == show && d.RiskText != null)
             {
                 // Đang chờ bấm lần hai để bật tính năng thử nghiệm: ô gợi ý chỉ hiện câu cảnh báo (đỏ), mô tả quay lại khi bỏ qua.
@@ -608,10 +625,10 @@ internal sealed partial class GuardMenu : GuardMenuBase
             }
             else
             {
-                var lines = WrapLines(d.Label + ": " + tip, textW, Game1.smallFont, HintLines - 1);
+                var lines = WrapLines(d.Text + ": " + tip, textW, Game1.smallFont, HintLines - 1);
                 for (int k = 0; k < lines.Count; k++) HintLine(lines[k], k, Game1.textColor);
-                string state = $"Đang đặt: {d.ValueText()}   |   Mặc định: {_defaults[show].ValueText()}" + (DiffersFromDefault(show) ? "   (bấm Reset để về mặc định)" : "   (đang là mặc định)");
-                if (_editIdx == show) state = $"Gõ số từ {d.FormatNumber(d.Min)} tới {d.FormatNumber(d.Max)}: Enter xác nhận, Esc hủy";
+                string state = Loc.T("Đang đặt: ", "Current: ") + d.ValueText() + Loc.T("   |   Mặc định: ", "   |   Default: ") + _defaults[show].ValueText() + (DiffersFromDefault(show) ? Loc.T("   (bấm Reset để về mặc định)", "   (press Reset to restore the default)") : Loc.T("   (đang là mặc định)", "   (this is the default)"));
+                if (_editIdx == show) state = Loc.T($"Gõ số từ {d.FormatNumber(d.Min)} tới {d.FormatNumber(d.Max)}: Enter xác nhận, Esc hủy", $"Type a number from {d.FormatNumber(d.Min)} to {d.FormatNumber(d.Max)}: Enter confirms, Esc cancels");
                 HintLine(Fit(state, textW, Game1.smallFont), lines.Count, Ink);
             }
         }
@@ -635,11 +652,11 @@ internal sealed partial class GuardMenu : GuardMenuBase
         var board = new Rectangle(reset.Right + Gap, btnY, btnW, ButtonHeight);
         var save = new Rectangle(right - btnW, btnY, btnW, ButtonHeight);
         var cancel = new Rectangle(save.X - Gap - btnW, btnY, btnW, ButtonHeight);
-        DrawButton(b, reset, IsLogTab ? "Xóa nhật ký" : "Đặt lại tất cả", mouse, Color.White);
+        DrawButton(b, reset, IsLogTab ? Loc.T("Xóa nhật ký", "Clear log") : Loc.T("Đặt lại tất cả", "Reset all"), mouse, Color.White);
         if (IsLogTab) DrawUndoButton(b, board, mouse);
-        else if (_openScoreboard != null) DrawButton(b, board, "Bảng điểm", mouse, Color.White);
-        DrawButton(b, cancel, "Hủy", mouse, Color.White);
-        DrawButton(b, save, unsaved > 0 ? $"Lưu ({unsaved})" : "Lưu", mouse, unsaved > 0 ? Green : new Color(215, 215, 215));
+        else if (_openScoreboard != null) DrawButton(b, board, Loc.T("Bảng điểm", "Scoreboard"), mouse, Color.White);
+        DrawButton(b, cancel, Loc.T("Hủy", "Cancel"), mouse, Color.White);
+        DrawButton(b, save, unsaved > 0 ? Loc.T($"Lưu ({unsaved})", $"Save ({unsaved})") : Loc.T("Lưu", "Save"), mouse, unsaved > 0 ? Green : new Color(215, 215, 215));
         _hits.Add(new Hit(reset, HitKind.ResetAll, -1));
         if (IsLogTab) _hits.Add(new Hit(board, HitKind.LogUndo, -1));
         else if (_openScoreboard != null) _hits.Add(new Hit(board, HitKind.Scoreboard, -1));

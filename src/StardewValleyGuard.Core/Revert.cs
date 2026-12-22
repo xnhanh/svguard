@@ -14,10 +14,10 @@ public sealed record RevertAction(RevertKind Kind, string ItemId, int Amount, in
 
     public string Describe() => Kind switch
     {
-        RevertKind.Money => $"tiền {Amount}g",
+        RevertKind.Money => Loc.T($"tiền {Amount}g", $"money {Amount}g"),
         RevertKind.Item => $"{Amount} × {ItemId}",
-        RevertKind.QiGems => $"{Amount} Đá quý Qi",
-        _ => $"kỹ năng {Skill} về cấp {ToLevel}",
+        RevertKind.QiGems => Loc.T($"{Amount} Đá quý Qi", $"{Amount} Qi Gems"),
+        _ => Loc.T($"kỹ năng {Skill} về cấp {ToLevel}", $"skill {Skill} back to level {ToLevel}"),
     };
 }
 
@@ -44,12 +44,12 @@ public static class RevertPolicy
     {
         if (a.Kind != RevertKind.Money && !companionMod)
         {
-            reason = "loại này host không hủy được (gốc Farmer do máy người chơi giữ, host không gửi được thay đổi)";
+            reason = Loc.T("loại này host không hủy được (gốc Farmer do máy người chơi giữ, host không gửi được thay đổi)", "the host can not revert this kind (the Farmer data is owned by the player's machine, so the host can not send changes)");
             return false;
         }
         if (a.Kind == RevertKind.Money && !separateWallet)
         {
-            reason = "ví chung: trừ tiền một người là cả đội cùng mất, chỉ cảnh báo và tính điểm";
+            reason = Loc.T("ví chung: trừ tiền một người là cả đội cùng mất, chỉ cảnh báo và tính điểm", "shared wallet: taking one player's money takes it from the whole team, so it only warns and scores");
             return false;
         }
         reason = "";

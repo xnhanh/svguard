@@ -12,6 +12,8 @@ Mã nguồn và bản phát hành: <https://github.com/xnhanh/svguard>
 
 Trong bài này, host là người mở nông trại, farmhand là người vào chơi cùng.
 
+Menu, nhật ký và thông báo có tiếng Việt và tiếng Anh: chọn ở tab Cơ bản, mục Ngôn ngữ / Language (Tự động, English hoặc Tiếng Việt). Tự động chọn tiếng Việt nếu Windows hoặc game dùng tiếng Việt, ngoài ra là tiếng Anh. Một số phần vẫn chỉ có tiếng Việt: kết quả `svguard doctor` và `svguard report`, file log chi tiết, chú thích trong mã và mã luật.
+
 <!-- Ảnh chụp cần thêm: images/menu.png (menu ~, tab Luật) và images/log.png (tab Nhật ký). Sau đó chèn vào đây bằng ![Menu cài đặt](images/menu.png) -->
 
 ## Cài đặt

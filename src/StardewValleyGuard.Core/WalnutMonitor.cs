@@ -87,9 +87,11 @@ public sealed class WalnutMonitor
             alerts.Add(new WalnutAlert
             {
                 Kind = "walnut-max",
-                Summary = $"Óc chó vàng của đội đã tìm thấy {s.Found}, vượt mức tối đa hợp lệ {_o.WalnutMaxFound}",
-                Explanation = $"Game dừng cộng khi tìm thấy ≥ 130 và chồng cuối nhiều nhất 6 quả, nên tối đa là {_o.WalnutMaxFound}. " +
+                Summary = Loc.T($"Óc chó vàng của đội đã tìm thấy {s.Found}, vượt mức tối đa hợp lệ {_o.WalnutMaxFound}", $"Team Golden Walnuts found: {s.Found}, above the valid maximum of {_o.WalnutMaxFound}"),
+                Explanation = Loc.T($"Game dừng cộng khi tìm thấy ≥ 130 và chồng cuối nhiều nhất 6 quả, nên tối đa là {_o.WalnutMaxFound}. " +
                               "Số chung của đội: mod không xác định được ai làm (host hay farmhand).",
+                              $"The game stops counting at 130 or more found with at most 6 in the last stack, so the maximum is {_o.WalnutMaxFound}. " +
+                              "This is a team-wide number: the mod can't tell who did it (host or farmhand)."),
             });
         }
 
@@ -104,9 +106,11 @@ public sealed class WalnutMonitor
             alerts.Add(new WalnutAlert
             {
                 Kind = "walnut-balance",
-                Summary = $"Óc chó vàng đang có của đội tăng {added} mà số tìm thấy không tăng",
-                Explanation = $"Số đang có {s.Balance}, số tìm thấy {s.Found}: số đã tiêu giảm {added}, điều game không làm. " +
+                Summary = Loc.T($"Óc chó vàng đang có của đội tăng {added} mà số tìm thấy không tăng", $"Team Golden Walnuts in hand rose by {added} while the found count didn't"),
+                Explanation = Loc.T($"Số đang có {s.Balance}, số tìm thấy {s.Found}: số đã tiêu giảm {added}, điều game không làm. " +
                               "Số chung của đội: mod không xác định được ai làm.",
+                              $"In hand {s.Balance}, found {s.Found}: the spent count dropped by {added}, which the game never does. " +
+                              "This is a team-wide number: the mod can't tell who did it."),
             });
         }
 
@@ -123,10 +127,13 @@ public sealed class WalnutMonitor
                 alerts.Add(new WalnutAlert
                 {
                     Kind = "walnut-trace",
-                    Summary = $"Óc chó vàng của đội tăng thêm khoảng {extra} mà không có dấu vết trong game",
-                    Explanation = $"Số tìm thấy {s.Found}, dấu vết giải thích được tối đa {Explained(s)} (khóa thu thập, quả rơi có giới hạn, " +
+                    Summary = Loc.T($"Óc chó vàng của đội tăng thêm khoảng {extra} mà không có dấu vết trong game", $"Team Golden Walnuts rose by about {extra} with no trace in the game"),
+                    Explanation = Loc.T($"Số tìm thấy {s.Found}, dấu vết giải thích được tối đa {Explained(s)} (khóa thu thập, quả rơi có giới hạn, " +
                                   $"cộng {_o.WalnutKeylessAllowance} quả cho nguồn không có dấu vết). Vượt thêm {extra} sau {_o.WalnutGraceTicks} tick chờ. " +
                                   "Số chung của đội: mod không xác định được ai làm. Có thể là nguồn Óc chó mod chưa biết, kiểm tra trước khi kết luận.",
+                                  $"Found {s.Found}, the traces explain at most {Explained(s)} (collection locks, limited drops, " +
+                                  $"plus {_o.WalnutKeylessAllowance} for sources with no trace). Over by {extra} after {_o.WalnutGraceTicks} ticks of waiting. " +
+                                  "This is a team-wide number: the mod can't tell who did it. It may be a Golden Walnut source from a mod that isn't known, so check before concluding."),
                 });
             }
         }

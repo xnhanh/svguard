@@ -43,19 +43,19 @@ internal sealed partial class GuardMenu
     {
         var e = SelectedEvent;
         long now = Game1.ticks;
-        if (e == null) { SetUndoMsg("Bấm vào một dòng trong nhật ký trước, rồi bấm Hoàn tác.", false); return; }
-        if (e.Undone) { SetUndoMsg("Dòng này đã hoàn tác rồi.", false); return; }
-        if (e.UndoKind.Length == 0) { SetUndoMsg("Dòng này không hoàn tác được (chỉ các dòng phản ứng, phạt và điểm).", false); return; }
-        if (_onUndo == null) { SetUndoMsg("Hoàn tác chỉ dùng được trên máy host.", false); return; }
+        if (e == null) { SetUndoMsg(Loc.T("Bấm vào một dòng trong nhật ký trước, rồi bấm Hoàn tác.", "Click a row in the log first, then press Undo."), false); return; }
+        if (e.Undone) { SetUndoMsg(Loc.T("Dòng này đã hoàn tác rồi.", "This row was already undone."), false); return; }
+        if (e.UndoKind.Length == 0) { SetUndoMsg(Loc.T("Dòng này không hoàn tác được (chỉ các dòng phản ứng, phạt và điểm).", "This row can not be undone (only reaction, penalty and score rows can)."), false); return; }
+        if (_onUndo == null) { SetUndoMsg(Loc.T("Hoàn tác chỉ dùng được trên máy host.", "Undo only works on the host machine."), false); return; }
         if (_undoArmSeq != e.Seq || now > _undoArmUntil)
         {
             _undoArmSeq = e.Seq; _undoArmUntil = now + 360;                      // bấm hai lần trong khoảng 6 giây mới hoàn tác, tránh bấm nhầm
-            SetUndoMsg("Bấm Hoàn tác một lần nữa để xác nhận.", true);
+            SetUndoMsg(Loc.T("Bấm Hoàn tác một lần nữa để xác nhận.", "Press Undo once more to confirm."), true);
             return;
         }
         _undoArmSeq = -1;
         var (ok, msg) = _onUndo(e.Seq);
-        SetUndoMsg((ok ? "Đã hoàn tác: " : "Không hoàn tác được: ") + msg, ok);
+        SetUndoMsg((ok ? Loc.T("Đã hoàn tác: ", "Undone: ") : Loc.T("Không hoàn tác được: ", "Could not undo: ")) + msg, ok);
         RefreshLog();
     }
 
@@ -66,7 +66,7 @@ internal sealed partial class GuardMenu
         var e = SelectedEvent;
         bool armed = e != null && _undoArmSeq == e.Seq && Game1.ticks <= _undoArmUntil;
         bool can = e != null && e.CanUndo;
-        string label = armed ? "Chắc chắn?" : "Hoàn tác";
+        string label = armed ? Loc.T("Chắc chắn?", "Sure?") : Loc.T("Hoàn tác", "Undo");
         DrawButton(b, r, label, mouse, armed ? new Color(240, 150, 120) : can ? new Color(190, 170, 230) : new Color(200, 200, 200));
     }
     private void RefreshLog()
@@ -110,11 +110,11 @@ internal sealed partial class GuardMenu
 
     private static string SeverityName(EventSeverity s) => s switch
     {
-        EventSeverity.Info => "thông tin", EventSeverity.Notice => "lưu ý", EventSeverity.Warning => "có vẻ cheat",
-        EventSeverity.Danger => "cheat rõ", _ => "mod đã phản ứng",
+        EventSeverity.Info => Loc.T("thông tin", "info"), EventSeverity.Notice => Loc.T("lưu ý", "notice"), EventSeverity.Warning => Loc.T("có vẻ cheat", "looks like cheating"),
+        EventSeverity.Danger => Loc.T("cheat rõ", "clear cheating"), _ => Loc.T("mod đã phản ứng", "mod reacted"),
     };
 
-    private string EntryText(GuardEvent e) => e.Text + (e.Count > 1 ? $" (x{e.Count})" : "") + (e.Undone ? " [đã hoàn tác]" : "");
+    private string EntryText(GuardEvent e) => e.Text + (e.Count > 1 ? $" (x{e.Count})" : "") + (e.Undone ? Loc.T(" [đã hoàn tác]", " [undone]") : "");
 
     private void DrawLogList(SpriteBatch b, Point mouse, int listTop, int left, int rowsRight)
     {
@@ -126,7 +126,7 @@ internal sealed partial class GuardMenu
         int playerW = total * 26 / 100, sevW = total * 19 / 100;
         int chipW = Math.Max(40, (total - playerW - sevW - 5 * gap) / 4);
         int chipH = RowHeight - 10, y = listTop + 3, x = left;
-        string[] chipLabels = { "Tất cả", EventCategory.Caught, EventCategory.Action, EventCategory.System };
+        string[] chipLabels = { Loc.T("Tất cả", "All"), Loc.Tr(EventCategory.Caught), Loc.Tr(EventCategory.Action), Loc.Tr(EventCategory.System) };
         for (int i = 0; i < chipLabels.Length; i++)
         {
             var r = new Rectangle(x, y, chipW, chipH);
@@ -136,13 +136,13 @@ internal sealed partial class GuardMenu
             _hits.Add(new Hit(r, HitKind.LogChip, i - 1));
             x += chipW + gap;
         }
-        string pname = _logPlayer == 0 ? "Tất cả" : (_feed.Players().FirstOrDefault(p => p.id == _logPlayer).name ?? "?");
+        string pname = _logPlayer == 0 ? Loc.T("Tất cả", "All") : (_feed.Players().FirstOrDefault(p => p.id == _logPlayer).name ?? "?");
         var pr = new Rectangle(x, y, playerW, chipH);
-        DrawButton(b, pr, "Người: " + pname, mouse, _logPlayer == 0 ? new Color(220, 210, 200) : new Color(255, 225, 150));
+        DrawButton(b, pr, Loc.T("Người: ", "Player: ") + pname, mouse, _logPlayer == 0 ? new Color(220, 210, 200) : new Color(255, 225, 150));
         _hits.Add(new Hit(pr, HitKind.LogPlayer, -1));
         x += playerW + gap;
         var sr = new Rectangle(x, y, rowsRight - x, chipH);
-        DrawButton(b, sr, _logOnlyWarn ? "Chỉ cảnh báo" : "Mọi mức", mouse, _logOnlyWarn ? new Color(255, 225, 150) : new Color(220, 210, 200));
+        DrawButton(b, sr, _logOnlyWarn ? Loc.T("Chỉ cảnh báo", "Warnings only") : Loc.T("Mọi mức", "All levels"), mouse, _logOnlyWarn ? new Color(255, 225, 150) : new Color(220, 210, 200));
         _hits.Add(new Hit(sr, HitKind.LogSeverity, -1));
 
         // Danh sách sự kiện (mới nhất ở trên)
@@ -150,8 +150,8 @@ internal sealed partial class GuardMenu
         if (_logEvents.Count == 0)
         {
             var lines = WrapLines(_feed.Count == 0
-                ? "Chưa có sự kiện nào. Nhật ký sẽ hiện các lần bắt cheat, hủy và phạt kể từ lúc mở game (log đầy đủ nằm trong thư mục logs của mod)."
-                : "Không có sự kiện nào khớp bộ lọc. Bấm \"Tất cả\" hay \"Mọi mức\" để xem thêm.", rowsRight - left - 16, Game1.smallFont, 3);
+                ? Loc.T("Chưa có sự kiện nào. Nhật ký sẽ hiện các lần bắt cheat, hủy và phạt kể từ lúc mở game (log đầy đủ nằm trong thư mục logs của mod).", "No events yet. The log shows cheats caught, reverts and fines since the game was opened (the full log is in the mod's logs folder).")
+                : Loc.T("Không có sự kiện nào khớp bộ lọc. Bấm \"Tất cả\" hay \"Mọi mức\" để xem thêm.", "No events match the filter. Press \"All\" or \"All levels\" to see more."), rowsRight - left - 16, Game1.smallFont, 3);
             for (int k = 0; k < lines.Count; k++)
                 Utility.drawTextWithShadow(b, lines[k], Game1.smallFont, new Vector2(left + 8, top + 10 + k * _lineH), Ink);
             return;
@@ -192,13 +192,13 @@ internal sealed partial class GuardMenu
         var e = _logHover ?? _logEvents.FirstOrDefault(x => x.Seq == _logSelected);
         if (e == null)
         {
-            var lines = WrapLines("Rê chuột hoặc bấm vào một dòng để xem đầy đủ; chọn dòng phạt nhầm rồi bấm Hoàn tác (hai lần) để trả lại. Thanh màu bên trái: xám thông tin, vàng lưu ý, cam có vẻ cheat, đỏ cheat rõ, tím mod đã phản ứng (hủy, phạt, làm héo).", textW, Game1.smallFont, HintLines);
+            var lines = WrapLines(Loc.T("Rê chuột hoặc bấm vào một dòng để xem đầy đủ; chọn dòng phạt nhầm rồi bấm Hoàn tác (hai lần) để trả lại. Thanh màu bên trái: xám thông tin, vàng lưu ý, cam có vẻ cheat, đỏ cheat rõ, tím mod đã phản ứng (hủy, phạt, làm héo).", "Hover or click a row to read it in full; select a wrongly penalized row and press Undo (twice) to restore it. Color bar on the left: grey info, yellow notice, orange looks like cheating, red clear cheating, purple mod reacted (revert, fine, wither)."), textW, Game1.smallFont, HintLines);
             for (int k = 0; k < lines.Count; k++) Line(lines[k], k, Game1.textColor);
             return;
         }
         var full = WrapLines(EntryText(e), textW, Game1.smallFont, HintLines - 1);
         for (int k = 0; k < full.Count; k++) Line(full[k], k, Game1.textColor);
         string who = e.FarmerName.Length > 0 ? e.FarmerName : "chung";
-        Line(Fit($"{e.RealTime:dd/MM HH:mm:ss}   |   {e.GameTimeText}   |   {e.Category}   |   {SeverityName(e.Severity)}   |   {who}" + (e.Undone ? "   |   đã hoàn tác" : e.CanUndo ? "   |   hoàn tác được" : ""), textW, Game1.smallFont), HintLines - 1, Ink);
+        Line(Fit($"{e.RealTime:dd/MM HH:mm:ss}   |   {e.GameTimeText}   |   {e.Category}   |   {SeverityName(e.Severity)}   |   {who}" + (e.Undone ? Loc.T("   |   đã hoàn tác", "   |   undone") : e.CanUndo ? Loc.T("   |   hoàn tác được", "   |   can be undone") : ""), textW, Game1.smallFont), HintLines - 1, Ink);
     }
 }

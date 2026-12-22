@@ -34,7 +34,7 @@ internal static class FindingFactory
 /// </summary>
 internal sealed class SkillTracker
 {
-    private static readonly string[] Names = { "trồng trọt", "câu cá", "hái lượm", "khai thác", "chiến đấu" };
+    private static string[] Names => Loc.English ? new[] { "farming", "fishing", "foraging", "mining", "combat" } : new[] { "trồng trọt", "câu cá", "hái lượm", "khai thác", "chiến đấu" };
 
     private readonly GuardOptions _o;
     private PlayerSample? _prev;
@@ -72,9 +72,12 @@ internal sealed class SkillTracker
                     double points = extra * _o.SkillPointsPerLevel;
                     int toLevel = cur.SkillLevels[i] - extra;
                     found.Add(FindingFactory.Make("ky-nang", cur, points,
-                        $"{cur.Name}: kỹ năng {Names[i]} cấp {cur.SkillLevels[i]} nhưng kinh nghiệm chỉ đủ cấp {SkillMath.LevelFromXp(cur.SkillXp[i])}",
-                        $"Kỹ năng {Names[i]} của {cur.Name} là cấp {cur.SkillLevels[i]} trong khi {cur.SkillXp[i]} điểm kinh nghiệm chỉ đủ cấp " +
-                        $"{SkillMath.LevelFromXp(cur.SkillXp[i])}: cấp tăng thêm {extra} mà kinh nghiệm không tăng theo. Điểm: {extra} × {_o.SkillPointsPerLevel:0.#} = {points:0.0}.", RevertAction.SkillLevel(i, toLevel, extra)));
+                        Loc.T($"{cur.Name}: kỹ năng {Names[i]} cấp {cur.SkillLevels[i]} nhưng kinh nghiệm chỉ đủ cấp {SkillMath.LevelFromXp(cur.SkillXp[i])}",
+                              $"{cur.Name}: {Names[i]} skill is level {cur.SkillLevels[i]} but the experience only reaches level {SkillMath.LevelFromXp(cur.SkillXp[i])}"),
+                        Loc.T($"Kỹ năng {Names[i]} của {cur.Name} là cấp {cur.SkillLevels[i]} trong khi {cur.SkillXp[i]} điểm kinh nghiệm chỉ đủ cấp " +
+                        $"{SkillMath.LevelFromXp(cur.SkillXp[i])}: cấp tăng thêm {extra} mà kinh nghiệm không tăng theo. Điểm: {extra} × {_o.SkillPointsPerLevel:0.#} = {points:0.0}.",
+                        $"{cur.Name}'s {Names[i]} skill is level {cur.SkillLevels[i]} while {cur.SkillXp[i]} experience points only reach level " +
+                        $"{SkillMath.LevelFromXp(cur.SkillXp[i])}: {extra} extra levels without matching experience. Points: {extra} × {_o.SkillPointsPerLevel:0.#} = {points:0.0}."), RevertAction.SkillLevel(i, toLevel, extra)));
                 }
             }
             else _pendingSince[i] = -1;
@@ -85,9 +88,11 @@ internal sealed class SkillTracker
             {
                 double points = dxp / _o.SkillXpPerPoint;
                 found.Add(FindingFactory.Make("ky-nang", cur, points,
-                    $"{cur.Name}: kinh nghiệm {Names[i]} tăng {dxp} trong một lần chụp",
-                    $"Kinh nghiệm kỹ năng {Names[i]} của {cur.Name} tăng {dxp} điểm trong {cur.Tick - prev.Tick} tick, vượt mức {_o.SkillXpJumpLimit} " +
-                    $"mà chơi bình thường đạt được. Điểm: {dxp} / {_o.SkillXpPerPoint:0} = {points:0.0}."));
+                    Loc.T($"{cur.Name}: kinh nghiệm {Names[i]} tăng {dxp} trong một lần chụp", $"{cur.Name}: {Names[i]} experience rose by {dxp} in one sample"),
+                    Loc.T($"Kinh nghiệm kỹ năng {Names[i]} của {cur.Name} tăng {dxp} điểm trong {cur.Tick - prev.Tick} tick, vượt mức {_o.SkillXpJumpLimit} " +
+                    $"mà chơi bình thường đạt được. Điểm: {dxp} / {_o.SkillXpPerPoint:0} = {points:0.0}.",
+                    $"{cur.Name}'s {Names[i]} experience rose by {dxp} points in {cur.Tick - prev.Tick} ticks, above the {_o.SkillXpJumpLimit} " +
+                    $"that normal play reaches. Points: {dxp} / {_o.SkillXpPerPoint:0} = {points:0.0}.")));
             }
         }
         return found;
@@ -148,9 +153,11 @@ internal sealed class MovementTracker
         {
             _speedStreak = 0;
             found.Add(FindingFactory.Make("di-chuyen", cur, _o.TeleportPoints,
-                $"{cur.Name}: dịch chuyển khoảng {dist / 64:0} ô trong {dt:0} tick",
-                $"{cur.Name} di chuyển {dist / 64:0.#} ô trong {dt:0} tick ở {cur.Location} ({speed:0} pixel mỗi tick, chạy tối đa khoảng {_o.MaxSpeedPxPerTick:0}). " +
-                "Có thể là menu cheat, cũng có thể là cảnh quay (sự kiện) hoặc totem dịch chuyển trong cùng một địa điểm.", fineable: true));
+                Loc.T($"{cur.Name}: dịch chuyển khoảng {dist / 64:0} ô trong {dt:0} tick", $"{cur.Name}: teleported about {dist / 64:0} tiles in {dt:0} ticks"),
+                Loc.T($"{cur.Name} di chuyển {dist / 64:0.#} ô trong {dt:0} tick ở {cur.Location} ({speed:0} pixel mỗi tick, chạy tối đa khoảng {_o.MaxSpeedPxPerTick:0}). " +
+                "Có thể là menu cheat, cũng có thể là cảnh quay (sự kiện) hoặc totem dịch chuyển trong cùng một địa điểm.",
+                $"{cur.Name} moved {dist / 64:0.#} tiles in {dt:0} ticks at {cur.Location} ({speed:0} pixels per tick, running tops out around {_o.MaxSpeedPxPerTick:0}). " +
+                "Possibly a cheat menu; it could also be a cutscene (event) or a warp totem within the same location."), fineable: true));
         }
         else
         {
@@ -161,9 +168,11 @@ internal sealed class MovementTracker
                 {
                     _speedStreak = 0;
                     found.Add(FindingFactory.Make("di-chuyen", cur, _o.SpeedPoints,
-                        $"{cur.Name}: chạy nhanh {speed:0} pixel mỗi tick",
-                        $"{cur.Name} giữ tốc độ khoảng {speed:0} pixel mỗi tick trong {_o.SpeedStreak} lần chụp liên tiếp ở {cur.Location}, " +
-                        $"vượt mức {limit:0} của {(cur.Mounted || prev.Mounted ? "cưỡi ngựa" : "chạy bộ")} (đã tính thuốc tăng tốc). Có thể là menu cheat tăng tốc.", fineable: true));
+                        Loc.T($"{cur.Name}: chạy nhanh {speed:0} pixel mỗi tick", $"{cur.Name}: running at {speed:0} pixels per tick"),
+                        Loc.T($"{cur.Name} giữ tốc độ khoảng {speed:0} pixel mỗi tick trong {_o.SpeedStreak} lần chụp liên tiếp ở {cur.Location}, " +
+                        $"vượt mức {limit:0} của {(cur.Mounted || prev.Mounted ? "cưỡi ngựa" : "chạy bộ")} (đã tính thuốc tăng tốc). Có thể là menu cheat tăng tốc.",
+                        $"{cur.Name} kept about {speed:0} pixels per tick for {_o.SpeedStreak} samples in a row at {cur.Location}, " +
+                        $"above the {limit:0} limit for {(cur.Mounted || prev.Mounted ? "riding a horse" : "running")} (speed food included). Possibly a speed cheat menu."), fineable: true));
                 }
             }
             else _speedStreak = 0;
@@ -176,9 +185,11 @@ internal sealed class MovementTracker
             {
                 _wallStreak = 0;
                 found.Add(FindingFactory.Make("di-chuyen", cur, _o.WallPoints,
-                    $"{cur.Name}: đi xuyên vật cản ở {cur.Location}",
-                    $"{cur.Name} đứng trên ô là tường hoặc vật cản của bản đồ và vẫn di chuyển trong {_o.WallStreak} lần chụp liên tiếp. " +
-                    "Có thể là menu cheat đi xuyên tường; cũng có thể là kẹt hoặc ô đặc biệt của bản đồ."));
+                    Loc.T($"{cur.Name}: đi xuyên vật cản ở {cur.Location}", $"{cur.Name}: walking through obstacles at {cur.Location}"),
+                    Loc.T($"{cur.Name} đứng trên ô là tường hoặc vật cản của bản đồ và vẫn di chuyển trong {_o.WallStreak} lần chụp liên tiếp. " +
+                    "Có thể là menu cheat đi xuyên tường; cũng có thể là kẹt hoặc ô đặc biệt của bản đồ.",
+                    $"{cur.Name} stands on a wall or obstacle tile of the map and still moved for {_o.WallStreak} samples in a row. " +
+                    "Possibly a walk-through-walls cheat menu; it could also be a stuck spot or a special map tile.")));
             }
         }
         else if (!cur.InsideWall) _wallStreak = 0;
@@ -199,9 +210,11 @@ internal sealed class MovementTracker
             {
                 _buffLastTick = cur.Tick;
                 found.Add(FindingFactory.Make("di-chuyen", cur, _o.BuffSpeedPoints,
-                    $"{cur.Name}: buff tốc độ +{cur.BuffSpeed:0.#}",
-                    $"{cur.Name} đang có buff tốc độ +{cur.BuffSpeed:0.#}, vượt mức hợp lệ tối đa {_o.BuffSpeedMax:0.#} " +
-                    $"(thức ăn, đồ uống và buff sự kiện cộng lại khoảng 4). Buff được đồng bộ nên host đọc trực tiếp. Có thể là menu cheat tăng tốc.", fineable: true));
+                    Loc.T($"{cur.Name}: buff tốc độ +{cur.BuffSpeed:0.#}", $"{cur.Name}: speed buff +{cur.BuffSpeed:0.#}"),
+                    Loc.T($"{cur.Name} đang có buff tốc độ +{cur.BuffSpeed:0.#}, vượt mức hợp lệ tối đa {_o.BuffSpeedMax:0.#} " +
+                    $"(thức ăn, đồ uống và buff sự kiện cộng lại khoảng 4). Buff được đồng bộ nên host đọc trực tiếp. Có thể là menu cheat tăng tốc.",
+                    $"{cur.Name} has a speed buff of +{cur.BuffSpeed:0.#}, above the valid maximum of {_o.BuffSpeedMax:0.#} " +
+                    $"(food, drinks and event buffs add up to about 4). Buffs are synced, so the host reads them directly. Possibly a speed cheat menu."), fineable: true));
             }
         }
         else _buffStreak = 0;
@@ -210,8 +223,9 @@ internal sealed class MovementTracker
         {
             if (_o.BuffUnknownIdPoints <= 0 || !_seenUnknownBuffs.Add(id)) continue;
             found.Add(FindingFactory.Make("di-chuyen", cur, _o.BuffUnknownIdPoints,
-                $"{cur.Name}: buff lạ \"{id}\"",
-                $"{cur.Name} đang chạy buff có mã \"{id}\" không có trong dữ liệu buff của game. Có thể do mod cheat thêm, cũng có thể là mod hợp lệ nên chỉ cộng điểm nhẹ."));
+                Loc.T($"{cur.Name}: buff lạ \"{id}\"", $"{cur.Name}: unknown buff \"{id}\""),
+                Loc.T($"{cur.Name} đang chạy buff có mã \"{id}\" không có trong dữ liệu buff của game. Có thể do mod cheat thêm, cũng có thể là mod hợp lệ nên chỉ cộng điểm nhẹ.",
+                $"{cur.Name} is running a buff with id \"{id}\" that is not in the game's buff data. Possibly added by a cheat mod, or a valid mod, so it only adds light points.")));
         }
     }
 }

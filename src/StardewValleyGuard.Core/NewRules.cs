@@ -26,9 +26,11 @@ internal sealed class EnergyTracker
         {
             _streak = 0;
             found.Add(FindingFactory.Make("nang-luong", cur, _o.EnergyPoints,
-                $"{cur.Name}: dùng công cụ mà năng lượng không giảm",
-                $"{cur.Name} đang dùng công cụ tốn năng lượng trong {_o.EnergyStreak} lần chụp liên tiếp mà năng lượng vẫn đầy ({cur.Stamina:0}/{cur.MaxStamina:0}). " +
-                "Mỗi lần dùng tốn ít nhất 1 năng lượng và không tự hồi. Có thể là menu cheat năng lượng vô hạn.", fineable: true));
+                Loc.T($"{cur.Name}: dùng công cụ mà năng lượng không giảm", $"{cur.Name}: used tools without losing energy"),
+                Loc.T($"{cur.Name} đang dùng công cụ tốn năng lượng trong {_o.EnergyStreak} lần chụp liên tiếp mà năng lượng vẫn đầy ({cur.Stamina:0}/{cur.MaxStamina:0}). " +
+                "Mỗi lần dùng tốn ít nhất 1 năng lượng và không tự hồi. Có thể là menu cheat năng lượng vô hạn.",
+                $"{cur.Name} used energy-costing tools for {_o.EnergyStreak} samples in a row while energy stayed full ({cur.Stamina:0}/{cur.MaxStamina:0}). " +
+                "Each use costs at least 1 energy and it does not regenerate on its own. Possibly an infinite energy cheat menu."), fineable: true));
         }
         return found;
     }
@@ -71,16 +73,19 @@ internal sealed class FriendshipTracker
             if (gain > _o.FriendshipJumpMax)
             {
                 found.Add(FindingFactory.Make("than-thiet", cur, _o.FriendshipPoints,
-                    $"{cur.Name}: thân thiết với {npc} tăng vọt {gain} điểm",
-                    $"Điểm thân thiết của {cur.Name} với {npc} tăng {gain} điểm ({gain / 250.0:0.#} tim) giữa hai lần chụp, vượt mức {_o.FriendshipJumpMax} " +
-                    "(quà sinh nhật được yêu thích tối đa khoảng 960). Có thể là menu cheat đặt tim.", fineable: true));
+                    Loc.T($"{cur.Name}: thân thiết với {npc} tăng vọt {gain} điểm", $"{cur.Name}: friendship with {npc} jumped by {gain} points"),
+                    Loc.T($"Điểm thân thiết của {cur.Name} với {npc} tăng {gain} điểm ({gain / 250.0:0.#} tim) giữa hai lần chụp, vượt mức {_o.FriendshipJumpMax} " +
+                    "(quà sinh nhật được yêu thích tối đa khoảng 960). Có thể là menu cheat đặt tim.",
+                    $"{cur.Name}'s friendship with {npc} rose by {gain} points ({gain / 250.0:0.#} hearts) between two samples, above the limit of {_o.FriendshipJumpMax} " +
+                    "(a loved birthday gift is worth about 960 at most). Possibly a cheat menu setting hearts."), fineable: true));
                 _dayFlagged.Add(npc);
             }
             else if (_gainToday[npc] > _o.FriendshipDayMax && _dayFlagged.Add(npc))
             {
                 found.Add(FindingFactory.Make("than-thiet", cur, _o.FriendshipPoints,
-                    $"{cur.Name}: thân thiết với {npc} tăng {_gainToday[npc]} điểm trong một ngày",
-                    $"Tổng điểm thân thiết của {cur.Name} với {npc} tăng {_gainToday[npc]} điểm trong ngày {_day}, vượt mức {_o.FriendshipDayMax}. Có thể là menu cheat đặt tim.", fineable: true));
+                    Loc.T($"{cur.Name}: thân thiết với {npc} tăng {_gainToday[npc]} điểm trong một ngày", $"{cur.Name}: friendship with {npc} rose by {_gainToday[npc]} points in one day"),
+                    Loc.T($"Tổng điểm thân thiết của {cur.Name} với {npc} tăng {_gainToday[npc]} điểm trong ngày {_day}, vượt mức {_o.FriendshipDayMax}. Có thể là menu cheat đặt tim.",
+                    $"{cur.Name}'s total friendship with {npc} rose by {_gainToday[npc]} points on day {_day}, above the limit of {_o.FriendshipDayMax}. Possibly a cheat menu setting hearts."), fineable: true));
             }
         }
 
@@ -89,9 +94,11 @@ internal sealed class FriendshipTracker
         {
             foreach (var g in many) _dayFlagged.Add(g.npc + "#many");
             found.Add(FindingFactory.Make("than-thiet", cur, _o.FriendshipPoints,
-                $"{cur.Name}: thân thiết tăng với {many.Count} NPC cùng lúc",
-                $"Điểm thân thiết của {cur.Name} tăng từ {_o.FriendshipManyNpcMin} điểm trở lên với {many.Count} NPC trong cùng một khoảng chụp ({string.Join(", ", many.Select(g => g.npc))}). " +
-                "Có thể là menu cheat đặt tim hàng loạt.", fineable: true));
+                Loc.T($"{cur.Name}: thân thiết tăng với {many.Count} NPC cùng lúc", $"{cur.Name}: friendship rose with {many.Count} villagers at once"),
+                Loc.T($"Điểm thân thiết của {cur.Name} tăng từ {_o.FriendshipManyNpcMin} điểm trở lên với {many.Count} NPC trong cùng một khoảng chụp ({string.Join(", ", many.Select(g => g.npc))}). " +
+                "Có thể là menu cheat đặt tim hàng loạt.",
+                $"{cur.Name}'s friendship rose by {_o.FriendshipManyNpcMin} points or more with {many.Count} villagers in the same sample ({string.Join(", ", many.Select(g => g.npc))}). " +
+                "Possibly a cheat menu setting hearts in bulk."), fineable: true));
         }
         return found;
     }
@@ -215,9 +222,11 @@ internal sealed class ToolUpgradeTracker
             bool explained = _pendingMemory is { } m && m.baseName == b && m.tier >= t && cur.Tick - m.tick <= 3600;
             if (explained) { _pendingMemory = null; continue; }
             found.Add(FindingFactory.Make("nang-cap-cong-cu", cur, _o.ToolUpgradePoints,
-                $"{cur.Name}: công cụ {b} lên cấp {t} không qua Clint",
-                $"{cur.Name} có {b} cấp {t} ({Tiers[t]}{b}) trong túi đồ trong khi trước đó chỉ có cấp {before}, và Clint không có công cụ này đang nâng cấp cho họ (toolBeingUpgraded). " +
-                "Có thể là menu cheat nâng cấp công cụ; cũng có thể là công cụ đã nâng cấp do người chơi khác chuyển qua rương.", fineable: true));
+                Loc.T($"{cur.Name}: công cụ {b} lên cấp {t} không qua Clint", $"{cur.Name}: tool {b} reached tier {t} without Clint"),
+                Loc.T($"{cur.Name} có {b} cấp {t} ({Tiers[t]}{b}) trong túi đồ trong khi trước đó chỉ có cấp {before}, và Clint không có công cụ này đang nâng cấp cho họ (toolBeingUpgraded). " +
+                "Có thể là menu cheat nâng cấp công cụ; cũng có thể là công cụ đã nâng cấp do người chơi khác chuyển qua rương.",
+                $"{cur.Name} has a tier {t} {b} ({Tiers[t]}{b}) in the inventory while before it was only tier {before}, and Clint has no such tool being upgraded for them (toolBeingUpgraded). " +
+                "Possibly a tool upgrade cheat menu; it could also be a tool upgraded by another player and passed through a chest."), fineable: true));
         }
         return found;
     }
@@ -236,7 +245,7 @@ internal sealed class ProfessionTracker
 
     public ProfessionTracker(GuardOptions o) => _o = o;
 
-    private static readonly string[] SkillNames = { "trồng trọt", "câu cá", "hái lượm", "khai thác", "chiến đấu" };
+    private static string[] SkillNames => Loc.English ? new[] { "farming", "fishing", "foraging", "mining", "combat" } : new[] { "trồng trọt", "câu cá", "hái lượm", "khai thác", "chiến đấu" };
 
     public List<Finding> Observe(PlayerSample cur)
     {
@@ -251,12 +260,12 @@ internal sealed class ProfessionTracker
             foreach (int p in mine)
             {
                 int r = p - b;
-                if (r < 2 && level < 5) violations[$"p{p}"] = $"nghề {Name(p)} ({SkillNames[skill]}) cần kỹ năng từ 5 nhưng mới {level}";
-                else if (r >= 2 && level < 10) violations[$"p{p}"] = $"nghề {Name(p)} ({SkillNames[skill]}) cần kỹ năng 10 nhưng mới {level}";
-                else if (r >= 2 && !set.Contains(b + (r - 2) / 2)) violations[$"p{p}"] = $"nghề {Name(p)} ({SkillNames[skill]}) thiếu nghề cấp 5 gốc của nó";
+                if (r < 2 && level < 5) violations[$"p{p}"] = Loc.T($"nghề {Name(p)} ({SkillNames[skill]}) cần kỹ năng từ 5 nhưng mới {level}", $"profession {Name(p)} ({SkillNames[skill]}) needs the skill at 5 or more but it is {level}");
+                else if (r >= 2 && level < 10) violations[$"p{p}"] = Loc.T($"nghề {Name(p)} ({SkillNames[skill]}) cần kỹ năng 10 nhưng mới {level}", $"profession {Name(p)} ({SkillNames[skill]}) needs the skill at 10 but it is {level}");
+                else if (r >= 2 && !set.Contains(b + (r - 2) / 2)) violations[$"p{p}"] = Loc.T($"nghề {Name(p)} ({SkillNames[skill]}) thiếu nghề cấp 5 gốc của nó", $"profession {Name(p)} ({SkillNames[skill]}) is missing its level 5 base profession");
             }
             if (mine.Count(p => p - b < 2) > 1 || mine.Count(p => p - b >= 2) > 1)
-                violations[$"s{skill}"] = $"kỹ năng {SkillNames[skill]} có {mine.Count} nghề, mỗi cấp chỉ được chọn một";
+                violations[$"s{skill}"] = Loc.T($"kỹ năng {SkillNames[skill]} có {mine.Count} nghề, mỗi cấp chỉ được chọn một", $"skill {SkillNames[skill]} has {mine.Count} professions, only one can be chosen per level");
         }
         foreach (var key in _streak.Keys.Where(k => !violations.ContainsKey(k)).ToList()) _streak.Remove(key);
         foreach (var (key, why) in violations)
@@ -264,8 +273,9 @@ internal sealed class ProfessionTracker
             int n = _streak[key] = _streak.GetValueOrDefault(key) + 1;
             if (n < 6 || !_reported.Add(key)) continue;
             found.Add(FindingFactory.Make("nghe-sai", cur, _o.ProfessionPoints,
-                $"{cur.Name}: nghề không khớp kỹ năng",
-                $"{cur.Name}: {why}. Nghề chỉ chọn được khi lên cấp 5 và 10. Có thể là menu cheat đổi nghề hay đặt cấp; cũng có thể do mod nghề thêm.", fineable: true));
+                Loc.T($"{cur.Name}: nghề không khớp kỹ năng", $"{cur.Name}: profession doesn't match skill"),
+                Loc.T($"{cur.Name}: {why}. Nghề chỉ chọn được khi lên cấp 5 và 10. Có thể là menu cheat đổi nghề hay đặt cấp; cũng có thể do mod nghề thêm.",
+                $"{cur.Name}: {why}. Professions can only be chosen at levels 5 and 10. Possibly a cheat menu changing professions or levels; it could also be a mod that adds professions."), fineable: true));
         }
         return found;
     }
@@ -343,8 +353,9 @@ internal sealed class IridiumTracker
         {
             _burstTick = -1;
             found.Add(FindingFactory.Make("iridium", cur, _o.IridiumPoints,
-                $"{cur.Name}: {_burstSize} món chất lượng Iridium không rõ nguồn",
-                $"Số món chất lượng Iridium trong túi của {cur.Name} tăng {_burstSize} món trong một lần chụp và luật tạo đồ báo đồ không ghép được nguồn. Có thể là menu cheat thêm đồ chất lượng cao.", fineable: true));
+                Loc.T($"{cur.Name}: {_burstSize} món chất lượng Iridium không rõ nguồn", $"{cur.Name}: {_burstSize} Iridium-quality items with no known source"),
+                Loc.T($"Số món chất lượng Iridium trong túi của {cur.Name} tăng {_burstSize} món trong một lần chụp và luật tạo đồ báo đồ không ghép được nguồn. Có thể là menu cheat thêm đồ chất lượng cao.",
+                $"The number of Iridium-quality items in {cur.Name}'s inventory rose by {_burstSize} in one sample and the item rule flagged items with no known source. Possibly a cheat menu adding high-quality items."), fineable: true));
         }
         return found;
     }

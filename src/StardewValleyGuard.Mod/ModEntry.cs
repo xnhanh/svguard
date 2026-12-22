@@ -39,6 +39,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
     public override void Entry(IModHelper helper)
     {
         _config = helper.ReadConfig<ModConfig>();
+        MenuTexts.Apply(_config.Language);
         helper.WriteConfig(_config); // ghi lại để file config.json luôn có đủ mọi tùy chọn
         _logDir = Path.Combine(helper.DirectoryPath, "logs");
         _config.Detection.Normalize();
@@ -60,7 +61,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
 
         helper.ConsoleCommands.Add("svguard", "Stardew Valley Guard. Gõ 'svguard help' để xem lệnh.", OnCommand);
 
-        Monitor.Log($"Stardew Valley Guard đã tải. Chế độ cảnh báo: {_config.Mode} (chỉ báo và ghi log; không liên quan tới phản ứng). {ReactionSummary()}. Chỉ hoạt động trên máy host.", LogLevel.Info);
+        Monitor.Log(Loc.T($"Stardew Valley Guard đã tải. Chế độ cảnh báo: {_config.Mode} (chỉ báo và ghi log; không liên quan tới phản ứng). {ReactionSummary()}. Chỉ hoạt động trên máy host.", $"Stardew Valley Guard loaded. Alert mode: {_config.Mode} (report and log only; unrelated to reactions). {ReactionSummary()}. Only active on the host machine."), LogLevel.Info);
         WarnExperimentalOn();
     }
 
@@ -90,7 +91,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
     {
         if (!Context.IsWorldReady)
         {
-            Monitor.Log("Hãy vào ván chơi rồi mở menu (phím ` hoặc ~ hoặc lệnh 'svguard menu').", LogLevel.Info);
+            Monitor.Log(Loc.T("Hãy vào ván chơi rồi mở menu (phím ` hoặc ~ hoặc lệnh 'svguard menu').", "Enter a game first, then open the menu (key ` or ~, or the command 'svguard menu')."), LogLevel.Info);
             return;
         }
         Game1.activeClickableMenu = new GuardMenu(_config, Context.IsMainPlayer, draft =>
@@ -113,6 +114,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
     /// <summary>Gọi khi người chơi bấm Lưu trong menu: chuẩn hóa giá trị, ghi config.json, dựng lại engine nếu đổi luật bật/tắt.</summary>
     private void OnMenuSaved()
     {
+        MenuTexts.Apply(_config.Language);
         bool fixedValues = _config.Detection.Normalize();
         Helper.WriteConfig(_config);
         var o = _config.Detection;
@@ -120,13 +122,13 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         {
             _engine = NewEngine(); // luật bật/tắt được nạp lúc dựng engine; điểm và sổ cái của ván đang chơi bắt đầu lại
             ApplyAllowedModsToAll();
-            Monitor.Log("Đã đổi luật bật/tắt: sổ cái và điểm đã được làm mới.", LogLevel.Info);
+            Monitor.Log(Loc.T("Đã đổi luật bật/tắt: sổ cái và điểm đã được làm mới.", "Rules were turned on or off: the ledger and scores were refreshed."), LogLevel.Info);
         }
         ApplyAllowedModsToAll();   // bật tắt danh sách mod được phép có hiệu lực ngay
         WarnExperimentalOn();
-        Monitor.Log("Đã lưu cài đặt Stardew Valley Guard" + (fixedValues ? " (một số giá trị vô lý đã được sửa)" : "") + ".", LogLevel.Info);
+        Monitor.Log(Loc.T("Đã lưu cài đặt Stardew Valley Guard", "Saved Stardew Valley Guard settings") + (fixedValues ? Loc.T(" (một số giá trị vô lý đã được sửa)", " (some nonsensical values were corrected)") : "") + ".", LogLevel.Info);
         if (Context.IsWorldReady && !Context.IsMainPlayer)
-            Monitor.Log("Bạn không phải host của ván này nên cài đặt chỉ được lưu, không có tác dụng ở ván này.", LogLevel.Info);
+            Monitor.Log(Loc.T("Bạn không phải host của ván này nên cài đặt chỉ được lưu, không có tác dụng ở ván này.", "You are not the host of this game, so the settings are only saved and have no effect in this game."), LogLevel.Info);
     }
 
     private void CmdMenu(string arg)
@@ -160,11 +162,11 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
     /// <summary>Đo toàn bộ chữ của menu bằng font game ở nhiều kích thước cửa sổ, báo chỗ tràn và ký tự font không vẽ được.</summary>
     private void CmdMenuCheck()
     {
-        if (!Context.IsWorldReady && Game1.uiViewport.Width <= 0) { Monitor.Log("Chưa có cửa sổ game để đo.", LogLevel.Warn); return; }
+        if (!Context.IsWorldReady && Game1.uiViewport.Width <= 0) { Monitor.Log(Loc.T("Chưa có cửa sổ game để đo.", "There is no game window to measure yet."), LogLevel.Warn); return; }
         var menu = new GuardMenu(_config, true, _ => { }, () => { }, silent: true);
         var problems = menu.Audit();
         if (problems.Count == 0) { Monitor.Log("Kiểm tra bố cục menu: không thấy chữ tràn hay ký tự lỗi ở các cỡ cửa sổ 1920x1080, 1280x720, 1024x600, 853x480, 800x600.", LogLevel.Info); return; }
-        Monitor.Log($"Kiểm tra bố cục menu: {problems.Count} vấn đề", LogLevel.Warn);
+        Monitor.Log(Loc.T($"Kiểm tra bố cục menu: {problems.Count} vấn đề", $"Menu layout check: {problems.Count} problems"), LogLevel.Warn);
         foreach (var p in problems) Monitor.Log("  " + p, LogLevel.Warn);
     }
 
@@ -190,7 +192,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         if (!Context.IsMainPlayer) return;
         int n = _eventStore.Load(_feed, Constants.SaveFolderName ?? "");
         _feedSavedVersion = _feed.Version;
-        if (n > 0) Monitor.Log($"Đã nạp {n} dòng nhật ký sự kiện từ lần chơi trước (xem: svguard menu log).", LogLevel.Debug);
+        if (n > 0) Monitor.Log(Loc.T($"Đã nạp {n} dòng nhật ký sự kiện từ lần chơi trước (xem: svguard menu log).", $"Loaded {n} event log rows from the previous session (see: svguard menu log)."), LogLevel.Debug);
     }
 
     /// <summary>Ghi nhật ký khi có dòng mới (tối đa 5 giây một lần), hoặc ngay khi <paramref name="force"/>. Chỉ host.</summary>
@@ -267,11 +269,11 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         string text = tag switch
         {
             "DEBT-FINE" => EventText.Fine(name, amount, total, note.Replace("phạt: ", "")),
-            "DEBT-CREATED" => $"{name} đã tiêu hết tiền gian lận trước khi bị hủy: {amount:N0}g thành nợ (nợ còn {total:N0}g)",
+            "DEBT-CREATED" => Loc.T($"{name} đã tiêu hết tiền gian lận trước khi bị hủy: {amount:N0}g thành nợ (nợ còn {total:N0}g)", $"{name} spent the cheated money before it was reverted: {amount:N0}g became debt (debt left {total:N0}g)"),
             "DEBT-PAID" => EventText.DebtPaid(name, amount, total),
             "DEBT-CLEARED" => EventText.DebtPaid(name, amount, 0),
-            "DEBT-INTEREST" => $"Lãi nợ của {name}: +{amount:N0}g (nợ còn {total:N0}g)",
-            _ => $"{name}: {tag} {amount:N0}g (nợ còn {total:N0}g)",
+            "DEBT-INTEREST" => Loc.T($"Lãi nợ của {name}: +{amount:N0}g (nợ còn {total:N0}g)", $"Interest on {name}'s debt: +{amount:N0}g (debt left {total:N0}g)"),
+            _ => Loc.T($"{name}: {tag} {amount:N0}g (nợ còn {total:N0}g)", $"{name}: {tag} {amount:N0}g (debt left {total:N0}g)"),
         };
         string? uk = tag switch { "DEBT-FINE" or "DEBT-INTEREST" or "DEBT-CREATED" => UndoKinds.Debt, "DEBT-PAID" or "DEBT-CLEARED" => UndoKinds.Refund, _ => null };
         int undoAmount = tag == "DEBT-CREATED" ? amount + _engine.LastDebtPenalty : amount;
@@ -364,10 +366,10 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         if (a.StartsWith("forgive"))
         {
             var who = Find(a.Length > 7 ? a.Substring(7).Trim() : "");
-            if (who == null) { Monitor.Log("Cú pháp: svguard revert forgive <tên|id>", LogLevel.Warn); return; }
+            if (who == null) { Monitor.Log(Loc.T("Cú pháp: svguard revert forgive <tên|id>", "Usage: svguard revert forgive <name|id>"), LogLevel.Warn); return; }
             int had = _engine.ForgiveDebt(who.UniqueMultiplayerID);
             WriteLog($"DEBT-FORGIVEN farmer={who.UniqueMultiplayerID} name={who.Name} {had}g (host tha)");
-            Monitor.Log($"Đã tha nợ {had}g của {who.Name}.", LogLevel.Info);
+            Monitor.Log(Loc.T($"Đã tha nợ {had}g của {who.Name}.", $"Forgave {had}g of {who.Name}'s debt."), LogLevel.Info);
             return;
         }
         var pending = _engine.PendingRevertList;
@@ -376,7 +378,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
             var farmers = Game1.getOnlineFarmers().Where(IsObserved).ToList();
             var all = _engine.TakeAllReverts();
             RunReverts(all, farmers, Game1.ticks);
-            Monitor.Log($"Đã thực hiện ngay {all.Count} việc hủy đang chờ (xem logs để biết việc nào thật sự hủy được).", LogLevel.Info);
+            Monitor.Log(Loc.T($"Đã thực hiện ngay {all.Count} việc hủy đang chờ (xem logs để biết việc nào thật sự hủy được).", $"Ran {all.Count} pending reverts right away (see the logs to find out which ones actually reverted)."), LogLevel.Info);
             return;
         }
         Monitor.Log($"Hủy ngầm: {(_config.Detection.EnableStealthRevert ? "bật" : "tắt")}, loại được hủy: {string.Join(", ", _config.Detection.RevertKinds)}, " +
@@ -407,7 +409,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         {
             var used = o.AllowedMods.Keys.Where(k => info.Mods.Any(m => string.Equals(m.Id, k, StringComparison.OrdinalIgnoreCase))).ToList();
             WriteLog($"ALLOW-MODS farmer={info.Id} name={name} mod={string.Join('|', used)} bỏ qua luật: {string.Join(',', rules.OrderBy(r => r))}");
-            Note(EventSeverity.Info, EventCategory.System, info.Id, name, $"{name} cài {string.Join(", ", used)}: mod được phép, bỏ qua luật {string.Join(", ", rules.OrderBy(r => r))}");
+            Note(EventSeverity.Info, EventCategory.System, info.Id, name, Loc.T($"{name} cài {string.Join(", ", used)}: mod được phép, bỏ qua luật {string.Join(", ", rules.OrderBy(r => r))}", $"{name} has {string.Join(", ", used)}: allowed mod, rules skipped: {string.Join(", ", rules.OrderBy(r => r))}"));
             Monitor.Log($"[mod-duoc-phep] {name} cài {string.Join(", ", used)}: bỏ qua luật {string.Join(", ", rules.OrderBy(r => r))}", LogLevel.Info);
         }
         else if (info.Suspect.Count > 0 && o.AllowedMods.Keys.Any(k => info.Mods.Any(m => string.Equals(m.Id, k, StringComparison.OrdinalIgnoreCase))))
@@ -424,9 +426,9 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
     {
         int n = int.TryParse(arg.Trim(), out var k) ? Math.Clamp(k, 1, 100) : 20;
         var list = _feed.Query().Take(n).Reverse().ToList();
-        if (list.Count == 0) { Monitor.Log("Chưa có sự kiện nào trong nhật ký (nhật ký chỉ lưu từ lúc mở game; log đầy đủ nằm trong thư mục logs của mod).", LogLevel.Info); return; }
+        if (list.Count == 0) { Monitor.Log(Loc.T("Chưa có sự kiện nào trong nhật ký (nhật ký chỉ lưu từ lúc mở game; log đầy đủ nằm trong thư mục logs của mod).", "No events in the log yet (the log is only kept since the game was opened; the full log is in the mod's logs folder)."), LogLevel.Info); return; }
         foreach (var e in list) Monitor.Log($"{e.RealTime:HH:mm:ss} [{e.GameTimeText}] {e.Text}" + (e.Count > 1 ? $" (x{e.Count})" : ""), LogLevel.Info);
-        Monitor.Log("Xem trong game có lọc theo người và nhóm: svguard menu log", LogLevel.Info);
+        Monitor.Log(Loc.T("Xem trong game có lọc theo người và nhóm: svguard menu log", "See it in game with filters by player and kind: svguard menu log"), LogLevel.Info);
     }
 
     private void CmdAllow(string arg)
@@ -444,7 +446,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         {
             o.AllowedMods[parts[1]] = parts[2].Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
             Helper.WriteConfig(_config); ApplyAllowedModsToAll();
-            Monitor.Log($"Đã cho phép mod {parts[1]}: bỏ qua {parts[2]}.", LogLevel.Info);
+            Monitor.Log(Loc.T($"Đã cho phép mod {parts[1]}: bỏ qua {parts[2]}.", $"Allowed mod {parts[1]}: skipping {parts[2]}."), LogLevel.Info);
             return;
         }
         if (sub == "remove" && parts.Length >= 2)
@@ -452,7 +454,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
             var key = o.AllowedMods.Keys.FirstOrDefault(k => string.Equals(k, parts[1], StringComparison.OrdinalIgnoreCase));
             if (key != null) o.AllowedMods.Remove(key);
             Helper.WriteConfig(_config); ApplyAllowedModsToAll();
-            Monitor.Log(key != null ? $"Đã bỏ {key} khỏi danh sách mod được phép." : $"Không có {parts[1]} trong danh sách.", LogLevel.Info);
+            Monitor.Log(key != null ? Loc.T($"Đã bỏ {key} khỏi danh sách mod được phép.", $"Removed {key} from the allowed mods list.") : Loc.T($"Không có {parts[1]} trong danh sách.", $"{parts[1]} is not in the list."), LogLevel.Info);
             return;
         }
         Monitor.Log($"Mod được phép: {(o.EnableAllowedMods ? "bật" : "tắt")}, {o.AllowedMods.Count} mục.", LogLevel.Info);
@@ -472,28 +474,28 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         WriteLog($"PEER farmer={info.Id} name={name} smapi={info.HasSmapi} mods={info.Mods.Count} suspect={string.Join('|', info.Suspect.Select(m => m.Id ?? m.Name))}");
         if (!info.HasSmapi)
         {
-            Monitor.Log($"{name} vào ván không có SMAPI: host không thấy được họ cài mod gì.", LogLevel.Info);
-            Note(EventSeverity.Notice, EventCategory.System, info.Id, name, $"{name} vào ván không có SMAPI: host không thấy được họ cài mod gì");
+            Monitor.Log(Loc.T($"{name} vào ván không có SMAPI: host không thấy được họ cài mod gì.", $"{name} joined without SMAPI: the host can't see which mods they have."), LogLevel.Info);
+            Note(EventSeverity.Notice, EventCategory.System, info.Id, name, Loc.T($"{name} vào ván không có SMAPI: host không thấy được họ cài mod gì", $"{name} joined without SMAPI: the host can't see which mods they have"));
         }
         else if (info.Suspect.Count > 0)
         {
             string list = string.Join(", ", info.Suspect.Select(m => m.Name));
-            string text = $"Guard: {name} có mod đáng chú ý: {list}. Chỉ là cảnh báo, không cộng điểm.";
-            Note(EventSeverity.Warning, EventCategory.System, info.Id, name, $"{name} vào ván có mod đáng chú ý: {list} (chỉ cảnh báo, không cộng điểm)");
+            string text = Loc.T($"Guard: {name} có mod đáng chú ý: {list}. Chỉ là cảnh báo, không cộng điểm.", $"Guard: {name} has notable mods: {list}. Warning only, no points.");
+            Note(EventSeverity.Warning, EventCategory.System, info.Id, name, Loc.T($"{name} vào ván có mod đáng chú ý: {list} (chỉ cảnh báo, không cộng điểm)", $"{name} joined with notable mods: {list} (warning only, no points)"));
             Monitor.Log(text, LogLevel.Warn);
             Game1.addHUDMessage(new HUDMessage(text, HUDMessage.error_type));
         }
         else
         {
             Monitor.Log($"{name} vào ván với {info.Mods.Count} mod, không có mod đáng chú ý.", LogLevel.Debug);
-            Note(EventSeverity.Info, EventCategory.System, info.Id, name, $"{name} vào ván với {info.Mods.Count} mod, không có mod đáng chú ý");
+            Note(EventSeverity.Info, EventCategory.System, info.Id, name, Loc.T($"{name} vào ván với {info.Mods.Count} mod, không có mod đáng chú ý", $"{name} joined with {info.Mods.Count} mods, none notable"));
         }
     }
 
     private void OpenScoreboard()
     {
-        if (!Context.IsWorldReady) { Monitor.Log("Hãy vào ván chơi rồi mở bảng điểm (phím " + _config.ScoreboardKey + " hoặc lệnh 'svguard board').", LogLevel.Info); return; }
-        if (!Context.IsMainPlayer) { Monitor.Log("Bảng điểm chỉ có dữ liệu trên máy host.", LogLevel.Info); return; }
+        if (!Context.IsWorldReady) { Monitor.Log(Loc.T("Hãy vào ván chơi rồi mở bảng điểm (phím ", "Enter a game first, then open the scoreboard (key ") + _config.ScoreboardKey + Loc.T(" hoặc lệnh 'svguard board').", " or the command 'svguard board')."), LogLevel.Info); return; }
+        if (!Context.IsMainPlayer) { Monitor.Log(Loc.T("Bảng điểm chỉ có dữ liệu trên máy host.", "The scoreboard only has data on the host machine."), LogLevel.Info); return; }
         Game1.activeClickableMenu = new ScoreboardMenu(new ScoreboardActions
         {
             IsHost = Context.IsMainPlayer,
@@ -504,7 +506,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
             ResetScore = id =>
             {
                 _engine.Scorer.Reset(id);
-                Monitor.Log($"Đã xóa điểm của {Game1.getFarmer(id)?.Name ?? id.ToString()}.", LogLevel.Info);
+                Monitor.Log(Loc.T($"Đã xóa điểm của {Game1.getFarmer(id)?.Name ?? id.ToString()}.", $"Cleared the score of {Game1.getFarmer(id)?.Name ?? id.ToString()}."), LogLevel.Info);
             },
             OpenSettings = () => OpenMenu(),
         });
@@ -527,10 +529,10 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
     {
         var lines = new List<string>();
         var recent = _engine.Scorer.GetRecent(id);
-        if (recent.Count == 0) lines.Add("Chưa có lần nào bị cộng điểm.");
+        if (recent.Count == 0) lines.Add(Loc.T("Chưa có lần nào bị cộng điểm.", "No points have been added yet."));
         else
         {
-            lines.Add("Lý do gần đây (mới nhất trước):");
+            lines.Add(Loc.T("Lý do gần đây (mới nhất trước):", "Recent reasons (newest first):"));
             foreach (var f in recent.Reverse().Take(3)) lines.Add($"[{f.RuleId}] +{f.Points:0.#}: {f.Summary}");
         }
         if (_engine.GetDebt(id) > 0) lines.Add($"Nợ hủy ngầm: {_engine.GetDebt(id)}g, trừ {_config.Detection.RevertDebtPercentOfGain}% mỗi khoản tiền vào, chừa {_config.Detection.RevertDebtKeepMoney}g trong ví.");
@@ -543,11 +545,11 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         var f = Game1.getAllFarmers().FirstOrDefault(x => x.UniqueMultiplayerID == id);
         if (f == null || f.IsMainPlayer || !Context.IsMainPlayer || Game1.server == null)
         {
-            Monitor.Log("Không kick được người này (không phải farmhand đang online hoặc ván không chạy ở chế độ host).", LogLevel.Warn);
+            Monitor.Log(Loc.T("Không kick được người này (không phải farmhand đang online hoặc ván không chạy ở chế độ host).", "Can't kick this player (not an online farmhand, or the game isn't running as host)."), LogLevel.Warn);
             return;
         }
         Game1.server.kick(id);
-        Monitor.Log($"Đã kick {f.Name}.", LogLevel.Info);
+        Monitor.Log(Loc.T($"Đã kick {f.Name}.", $"Kicked {f.Name}."), LogLevel.Info);
         WriteLog($"KICK farmer={id} name={f.Name} (host bấm trong bảng điểm)");
     }
 
@@ -555,7 +557,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
     {
         if (!RequireHost()) return;
         var list = string.IsNullOrWhiteSpace(arg) ? _peers.Values.ToList() : _peers.Values.Where(p => Find(arg)?.UniqueMultiplayerID == p.Id).ToList();
-        if (list.Count == 0) { Monitor.Log("Chưa có dữ liệu mod của người chơi nào (chỉ ghi khi họ vào ván lúc mod đang chạy).", LogLevel.Info); return; }
+        if (list.Count == 0) { Monitor.Log(Loc.T("Chưa có dữ liệu mod của người chơi nào (chỉ ghi khi họ vào ván lúc mod đang chạy).", "No player mod data yet (only recorded when they join while the mod is running)."), LogLevel.Info); return; }
         foreach (var p in list)
         {
             string name = Game1.getFarmer(p.Id)?.Name ?? p.Id.ToString();
@@ -588,7 +590,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         {
             if (!_notedNotHost)
             {
-                Monitor.Log("Bạn không phải host của ván này nên mod không theo dõi gì.", LogLevel.Info);
+                Monitor.Log(Loc.T("Bạn không phải host của ván này nên mod không theo dõi gì.", "You are not the host of this game, so the mod watches nothing."), LogLevel.Info);
                 _notedNotHost = true;
             }
             return;
@@ -655,7 +657,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         foreach (var ta in _engine.TakeNotices()) { Note(EventSeverity.Notice, EventCategory.Caught, 0, "", ta.Text, "team-alert"); WriteLog("TEAM-ALERT " + ta.Text); }
         foreach (var ca in _engine.TakeCropAlerts())
         {
-            Note(EventSeverity.Notice, EventCategory.Caught, 0, "", $"{ca.What} ở {ca.Location} ({ca.Count}) nhưng không rõ ai làm vì có host hoặc nhiều người ở đó", $"cg|{ca.Location}|{ca.What}");
+            Note(EventSeverity.Notice, EventCategory.Caught, 0, "", Loc.T($"{Loc.Tr(ca.What)} ở {ca.Location} ({ca.Count}) nhưng không rõ ai làm vì có host hoặc nhiều người ở đó", $"{Loc.Tr(ca.What)} at {ca.Location} ({ca.Count}) but it's unclear who did it because the host or several players were there"), $"cg|{ca.Location}|{ca.What}");
             string line = $"CROP-GROWTH location={ca.Location} count={ca.Count} ({ca.What}, không quy được cho ai: nhiều người hoặc có host ở đó)";
             WriteLog(line);
             Monitor.Log("[cay-lon-nhanh] " + line, LogLevel.Warn);
@@ -680,7 +682,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
             if (result.Escalated is { } level) Alert(farmer, level);
             if (result.RevertIneffective)
             {
-                Monitor.Log($"Hủy ngầm không có tác dụng với {farmer.Name} (máy của họ ghi đè phần vừa hủy): đã ngừng hủy với người này.", LogLevel.Warn);
+                Monitor.Log(Loc.T($"Hủy ngầm không có tác dụng với {farmer.Name} (máy của họ ghi đè phần vừa hủy): đã ngừng hủy với người này.", $"Silent revert has no effect on {farmer.Name} (their machine overwrites what was reverted): stopped reverting for this player."), LogLevel.Warn);
                 WriteLog($"REVERT-INEFFECTIVE farmer={farmer.UniqueMultiplayerID} số dư={farmer.Money}g");
                 Note(EventSeverity.Warning, EventCategory.Action, farmer.UniqueMultiplayerID, farmer.Name, EventText.RevertIneffective(farmer.Name));
             }
@@ -694,8 +696,8 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         foreach (var ta in _engine.TakeTeamMoneyAlerts())
         {
             var suspects = _peers.Values.Where(p => p.Suspect.Count > 0).Select(p => Game1.getFarmer(p.Id)?.Name ?? p.Id.ToString()).ToList();
-            string who = suspects.Count > 0 ? $" Người có mod đáng chú ý: {string.Join(", ", suspects)}." : "";
-            string text = $"Tiền chung của đội tăng {ta.Gold:N0}g mà không ghép được với đồ đã bán hay tiền giao hàng của ai (ví chung nên không biết ai làm).{who}";
+            string who = suspects.Count > 0 ? Loc.T($" Người có mod đáng chú ý: {string.Join(", ", suspects)}.", $" Players with notable mods: {string.Join(", ", suspects)}.") : "";
+            string text = Loc.T($"Tiền chung của đội tăng {ta.Gold:N0}g mà không ghép được với đồ đã bán hay tiền giao hàng của ai (ví chung nên không biết ai làm).{who}", $"The team's shared money rose by {ta.Gold:N0}g without matching anyone's sold items or shipping money (shared wallet, so it can't tell who did it).{who}");
             WriteLog($"TEAM-MONEY gold={ta.Gold} day={ta.Day} time={ta.TimeOfDay} suspects={string.Join('|', suspects)}");
             Monitor.Log("[tien-chung] " + text, LogLevel.Warn);
             Note(EventSeverity.Warning, EventCategory.Caught, 0, "", text, $"team-money");
@@ -739,10 +741,10 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
     /// <summary>Óc chó vàng là số chung của đội: chỉ báo host (log và màn hình), không cộng điểm cho người chơi nào.</summary>
     private void AlertWalnut(WalnutAlert a)
     {
-        string text = $"Guard: {a.Summary}. Số chung của đội, không rõ ai làm.";
+        string text = Loc.T($"Guard: {a.Summary}. Số chung của đội, không rõ ai làm.", $"Guard: {a.Summary}. Team-wide number, unclear who did it.");
         Monitor.Log($"[{a.Kind}] {a.Summary}. {a.Explanation}", LogLevel.Warn);
         WriteLog($"WALNUT {a.Kind} :: {a.Summary}. {a.Explanation}");
-        Note(EventSeverity.Notice, EventCategory.System, 0, "", $"Óc chó vàng của đội: {a.Summary} (số chung của đội, không rõ ai làm)");
+        Note(EventSeverity.Notice, EventCategory.System, 0, "", Loc.T($"Óc chó vàng của đội: {a.Summary} (số chung của đội, không rõ ai làm)", $"Team Golden Walnuts: {a.Summary} (team-wide number, unclear who did it)"));
         Game1.addHUDMessage(new HUDMessage(text, HUDMessage.error_type));
     }
 
@@ -767,7 +769,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
     {
         double score = _engine.Scorer.GetScore(farmer.UniqueMultiplayerID, Game1.ticks, (int)Game1.stats.DaysPlayed);
         string name = farmer.Name;
-        string text = $"Guard: {name} đáng ngờ, mức {Messages.LevelName(level)} ({score:0} điểm). Xem: svguard explain {name}";
+        string text = Loc.T($"Guard: {name} đáng ngờ, mức {Messages.LevelName(level)} ({score:0} điểm). Xem: svguard explain {name}", $"Guard: {name} is suspicious, level {Messages.LevelName(level)} ({score:0} points). See: svguard explain {name}");
         if (level >= ScoreLevel.High) text += $" · Kick: svguard kick {name}";
 
         Monitor.Log(text, LogLevel.Warn);
@@ -781,7 +783,7 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
         {
             Game1.Multiplayer.sendChatMessage(
                 LocalizedContentManager.CurrentLanguageCode,
-                "Host đang dùng Stardew Valley Guard và thấy tiền hoặc đồ của bạn tăng bất thường. Hãy dừng nếu bạn đang dùng menu cheat.",
+                Loc.T("Host đang dùng Stardew Valley Guard và thấy tiền hoặc đồ của bạn tăng bất thường. Hãy dừng nếu bạn đang dùng menu cheat.", "The host is using Stardew Valley Guard and sees your money or items rising abnormally. Please stop if you are using a cheat menu."),
                 farmer.UniqueMultiplayerID);
         }
     }
@@ -824,7 +826,20 @@ internal sealed partial class ModEntry : StardewModdingAPI.Mod
             case "mods": CmdMods(rest); break;
             case "revert": CmdRevert(rest); break;
             default:
-                Monitor.Log(
+                Monitor.Log(Loc.English ?
+                    "svguard status            show players' suspicion scores\n" +
+                    "svguard explain <name|id>  show why a player got points\n" +
+                    "svguard kick <name|id>     kick a player (host only)\n" +
+                    "svguard reset <name|id>    clear a player's score (after a confirmed false alarm)\n" +
+                    "svguard board             open the on-screen scoreboard (key F8): each player's score, kick in game\n" +
+                    "svguard mods [name|id]     show players' SMAPI mod lists (notable mods are marked)\n" +
+                    "svguard revert [now|forgive <name|id>]  show pending silent reverts, debts and expected times; now = run immediately (for testing); forgive = forgive debt\n" +
+                    "svguard doctor             self-check: which rules can't read data, caught errors, files, players\n" +
+                    "svguard report             bundle logs, config, mod list and doctor result into a zip (machine paths hidden) for bug reports\n" +
+                    "svguard undo [number]      undo a log row after a mistaken penalty (no number: list them); there is also an Undo button in the Log tab\n" +
+                    "svguard log [rows]         print the latest events (in game: svguard menu log)\n" +
+                    "svguard allow [add <ModId> <group>|remove <ModId>|groups]  allowed mods: skip rules for players with valid mods\n" +
+                    "svguard menu [open|on|off|check|log] open the settings menu (check: measure text overflow) (key ` or ~), or turn the menu key and Generic Mod Config Menu on or off" :
                     "svguard status            xem điểm nghi ngờ của người chơi\n" +
                     "svguard explain <tên|id>  xem lý do các lần bị cộng điểm\n" +
                     "svguard kick <tên|id>     kick người chơi (chỉ host)\n" +

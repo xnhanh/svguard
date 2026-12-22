@@ -31,9 +31,11 @@ internal sealed class BackpackTracker
         int drop = _money.Max(m => m.money) - cur.Money;
         if (price > 0 && drop >= price * 0.95) return found;   // đã trả đúng giá ở Pierre
         found.Add(FindingFactory.Make("tui-do", cur, _o.BackpackPoints,
-            $"{cur.Name}: túi đồ to ra từ {prev} lên {cur.MaxItems} ô không qua Pierre",
-            $"Túi đồ của {cur.Name} to ra từ {prev} lên {cur.MaxItems} ô" + (price > 0 ? $" mà tiền chỉ giảm {Math.Max(0, drop):N0}g trong {_o.BackpackPriceWindowSeconds} giây trước (Pierre lấy {price:N0}g)." : " (Pierre chỉ nâng 12 lên 24 hoặc 24 lên 36).") +
-            " Túi chỉ to ra khi mua ở tiệm Pierre. Có thể là menu cheat đổi cỡ túi.", fineable: true));
+            Loc.T($"{cur.Name}: túi đồ to ra từ {prev} lên {cur.MaxItems} ô không qua Pierre", $"{cur.Name}: backpack grew from {prev} to {cur.MaxItems} slots without Pierre"),
+            Loc.T($"Túi đồ của {cur.Name} to ra từ {prev} lên {cur.MaxItems} ô" + (price > 0 ? $" mà tiền chỉ giảm {Math.Max(0, drop):N0}g trong {_o.BackpackPriceWindowSeconds} giây trước (Pierre lấy {price:N0}g)." : " (Pierre chỉ nâng 12 lên 24 hoặc 24 lên 36).") +
+            " Túi chỉ to ra khi mua ở tiệm Pierre. Có thể là menu cheat đổi cỡ túi.",
+            $"{cur.Name}'s backpack grew from {prev} to {cur.MaxItems} slots" + (price > 0 ? $" while money only dropped {Math.Max(0, drop):N0}g in the previous {_o.BackpackPriceWindowSeconds} seconds (Pierre charges {price:N0}g)." : " (Pierre only upgrades 12 to 24 or 24 to 36).") +
+            " The backpack only grows when bought at Pierre's shop. Possibly a backpack size cheat menu."), fineable: true));
         return found;
     }
 }
@@ -62,8 +64,9 @@ internal sealed class HouseUpgradeTracker
         _pending = false;
         if (legit) return found;
         found.Add(FindingFactory.Make("nang-nha", cur, _o.HouseUpgradePoints,
-            $"{cur.Name}: nhà lên cấp {cur.HouseUpgradeLevel} không qua Robin",
-            $"Nhà của {cur.Name} lên từ cấp {prev} lên cấp {cur.HouseUpgradeLevel} mà không có đơn nâng cấp nào đang chờ ở Robin (Robin lấy tiền và gỗ, đợi 3 đêm). Có thể là menu cheat đổi cấp nhà.", fineable: true));
+            Loc.T($"{cur.Name}: nhà lên cấp {cur.HouseUpgradeLevel} không qua Robin", $"{cur.Name}: house reached level {cur.HouseUpgradeLevel} without Robin"),
+            Loc.T($"Nhà của {cur.Name} lên từ cấp {prev} lên cấp {cur.HouseUpgradeLevel} mà không có đơn nâng cấp nào đang chờ ở Robin (Robin lấy tiền và gỗ, đợi 3 đêm). Có thể là menu cheat đổi cấp nhà.",
+            $"{cur.Name}'s house went from level {prev} to level {cur.HouseUpgradeLevel} with no pending upgrade order at Robin (Robin takes money and wood and waits 3 nights). Possibly a house level cheat menu."), fineable: true));
         return found;
     }
 }

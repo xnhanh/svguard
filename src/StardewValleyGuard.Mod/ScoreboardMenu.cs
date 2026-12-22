@@ -126,21 +126,21 @@ internal sealed class ScoreboardMenu : GuardMenuBase
         if (_armedKick >= 0 && (Game1.ticks > _armedUntilTick || _armedKick != _selected)) _armedKick = -1;
 
         int left = _inner.Left, right = _inner.Right;
-        Utility.drawTextWithShadow(b, Fit("Stardew Valley Guard: bảng điểm", _inner.Width, Game1.dialogueFont), Game1.dialogueFont,
+        Utility.drawTextWithShadow(b, Fit(Loc.T("Stardew Valley Guard: bảng điểm", "Stardew Valley Guard: scoreboard"), _inner.Width, Game1.dialogueFont), Game1.dialogueFont,
             new Vector2(left, _inner.Top), Game1.textColor);
 
         // Tiêu đề cột
         int headY = _inner.Top + _titleH + Gap;
         int colName = left + 12, colLevel = left + (int)(_inner.Width * 0.34f), colScore = left + (int)(_inner.Width * 0.50f), colNote = left + (int)(_inner.Width * 0.62f);
         var headColor = new Color(120, 60, 0);
-        Utility.drawTextWithShadow(b, "Tên", Game1.smallFont, new Vector2(colName, headY), headColor);
-        Utility.drawTextWithShadow(b, Show("Mức"), Game1.smallFont, new Vector2(colLevel, headY), headColor);
-        Utility.drawTextWithShadow(b, Show("Điểm"), Game1.smallFont, new Vector2(colScore, headY), headColor);
-        Utility.drawTextWithShadow(b, Show("Ghi chú"), Game1.smallFont, new Vector2(colNote, headY), headColor);
+        Utility.drawTextWithShadow(b, Loc.T("Tên", "Name"), Game1.smallFont, new Vector2(colName, headY), headColor);
+        Utility.drawTextWithShadow(b, Show(Loc.T("Mức", "Level")), Game1.smallFont, new Vector2(colLevel, headY), headColor);
+        Utility.drawTextWithShadow(b, Show(Loc.T("Điểm", "Score")), Game1.smallFont, new Vector2(colScore, headY), headColor);
+        Utility.drawTextWithShadow(b, Show(Loc.T("Ghi chú", "Notes")), Game1.smallFont, new Vector2(colNote, headY), headColor);
         int listTop = headY + _lineH + 6;
 
         if (rows.Count == 0)
-            Utility.drawTextWithShadow(b, Fit("Chưa có người chơi nào đang online.", _inner.Width, Game1.smallFont), Game1.smallFont, new Vector2(colName, listTop + 8), Game1.textColor);
+            Utility.drawTextWithShadow(b, Fit(Loc.T("Chưa có người chơi nào đang online.", "Nobody is online yet."), _inner.Width, Game1.smallFont), Game1.smallFont, new Vector2(colName, listTop + 8), Game1.textColor);
 
         for (int i = 0; i < _visibleRows && _firstRow + i < rows.Count; i++)
         {
@@ -160,10 +160,10 @@ internal sealed class ScoreboardMenu : GuardMenuBase
             DrawTextVCentered(b, Show(Messages.LevelName(r.Level)), Game1.smallFont, colLevel, area, levelColor);
             DrawTextVCentered(b, r.Score.ToString("0.#"), Game1.smallFont, colScore, area, Game1.textColor);
             var notes = new List<string>();
-            if (r.IsHost) notes.Add("không theo dõi");
-            if (r.Trusted) notes.Add("tin tưởng");
-            if (r.SuspectMods) notes.Add("có mod đáng chú ý");
-            if (r.NoSmapi) notes.Add("không có SMAPI");
+            if (r.IsHost) notes.Add(Loc.T("không theo dõi", "not watched"));
+            if (r.Trusted) notes.Add(Loc.T("tin tưởng", "trusted"));
+            if (r.SuspectMods) notes.Add(Loc.T("có mod đáng chú ý", "has a notable mod"));
+            if (r.NoSmapi) notes.Add(Loc.T("không có SMAPI", "no SMAPI"));
             DrawTextVCentered(b, Fit(string.Join(", ", notes), right - colNote - 8, Game1.smallFont), Game1.smallFont, colNote, area, Game1.textColor);
         }
 
@@ -179,7 +179,7 @@ internal sealed class ScoreboardMenu : GuardMenuBase
             Utility.drawTextWithShadow(b, Fit(lines[i], detailBox.Width - 16, Game1.smallFont), Game1.smallFont,
                 new Vector2(detailBox.X + 8, detailBox.Y + 4 + i * _lineH), Game1.textColor);
         if (more)
-            Utility.drawTextWithShadow(b, Fit($"... và {lines.Count - shown} dòng nữa (xem log hoặc lệnh svguard explain)", detailBox.Width - 16, Game1.smallFont), Game1.smallFont,
+            Utility.drawTextWithShadow(b, Fit(Loc.T($"... và {lines.Count - shown} dòng nữa (xem log hoặc lệnh svguard explain)", $"... and {lines.Count - shown} more (see the log or svguard explain)"), detailBox.Width - 16, Game1.smallFont), Game1.smallFont,
                 new Vector2(detailBox.X + 8, detailBox.Y + 4 + shown * _lineH), headColor);
 
         // Nút dưới cùng: bốn nút chia đều
@@ -192,10 +192,10 @@ internal sealed class ScoreboardMenu : GuardMenuBase
         var reset = new Rectangle(kick.Right + Gap, btnY, btnW, ButtonHeight);
         var settings = new Rectangle(reset.Right + Gap, btnY, btnW, ButtonHeight);
         var close = new Rectangle(right - btnW, btnY, btnW, ButtonHeight);
-        DrawButton(b, kick, armed ? $"Bấm lại: kick {sel0!.Name}" : "Kick", canKick ? mouse : new Point(-1, -1), canKick ? (armed ? Color.OrangeRed : new Color(255, 180, 160)) : Color.Gray);
-        DrawButton(b, reset, "Xóa điểm", sel0 != null ? mouse : new Point(-1, -1), sel0 != null ? Color.White : Color.Gray);
-        DrawButton(b, settings, "Cài đặt", mouse, Color.White);
-        DrawButton(b, close, "Đóng", mouse, Color.White);
+        DrawButton(b, kick, armed ? Loc.T($"Bấm lại: kick {sel0!.Name}", $"Click again: kick {sel0!.Name}") : "Kick", canKick ? mouse : new Point(-1, -1), canKick ? (armed ? Color.OrangeRed : new Color(255, 180, 160)) : Color.Gray);
+        DrawButton(b, reset, Loc.T("Xóa điểm", "Clear score"), sel0 != null ? mouse : new Point(-1, -1), sel0 != null ? Color.White : Color.Gray);
+        DrawButton(b, settings, Loc.T("Cài đặt", "Settings"), mouse, Color.White);
+        DrawButton(b, close, Loc.T("Đóng", "Close"), mouse, Color.White);
         if (canKick) _hits.Add(new Hit(kick, HitKind.Kick, _selected));
         if (sel0 != null) _hits.Add(new Hit(reset, HitKind.Reset, _selected));
         _hits.Add(new Hit(settings, HitKind.Settings, -1));

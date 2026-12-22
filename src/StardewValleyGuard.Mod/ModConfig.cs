@@ -4,6 +4,14 @@ using StardewValleyGuard.Core;
 
 namespace StardewValleyGuard.Mod;
 
+public enum UiLanguage
+{
+    /// <summary>Tiếng Việt nếu Windows hoặc game dùng tiếng Việt, ngoài ra tiếng Anh.</summary>
+    Auto,
+    English,
+    Vietnamese,
+}
+
 public enum GuardMode
 {
     /// <summary>Chỉ ghi log và báo lên màn hình host. Mặc định khi cài lần đầu.</summary>
@@ -15,6 +23,9 @@ public enum GuardMode
 public sealed class ModConfig
 {
     public GuardMode Mode { get; set; } = GuardMode.ReportOnly;
+
+    /// <summary>Ngôn ngữ của menu, nhật ký và thông báo.</summary>
+    public UiLanguage Language { get; set; } = UiLanguage.Auto;
 
     /// <summary>Số tick giữa hai lần chụp trạng thái (30 tick ≈ 0,5 giây).</summary>
     public int SnapshotIntervalTicks { get; set; } = 30;
@@ -60,6 +71,7 @@ public sealed class ModConfig
     public void CopyFrom(ModConfig other)
     {
         Mode = other.Mode;
+        Language = other.Language;
         SnapshotIntervalTicks = other.SnapshotIntervalTicks;
         HudAlertMinLevel = other.HudAlertMinLevel;
         TrustedPlayers = new List<string>(other.TrustedPlayers);

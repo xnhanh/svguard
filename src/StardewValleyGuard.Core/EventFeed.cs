@@ -53,7 +53,7 @@ public sealed class GuardEvent
     public bool CanUndo => UndoKind.Length > 0 && !Undone;
 
     /// <summary>Giờ trong game dạng "Ngày 6, 15:20".</summary>
-    public string GameTimeText => $"Ngày {Day}, {TimeOfDay / 100 % 24:00}:{TimeOfDay % 100:00}";
+    public string GameTimeText => Loc.English ? $"Day {Day}, {TimeOfDay / 100 % 24:00}:{TimeOfDay % 100:00}" : $"Ngày {Day}, {TimeOfDay / 100 % 24:00}:{TimeOfDay % 100:00}";
 }
 
 /// <summary>Bộ đệm nhật ký sự kiện trong bộ nhớ (hiện trong menu của game). Log đầy đủ vẫn nằm trong file log của mod.</summary>
@@ -163,69 +163,71 @@ public static class EventText
 
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 
-    private static string Points(double p) => $"+{p:0.#} điểm";
+    private static string Points(double p) => Loc.T($"+{p:0.#} điểm", $"+{p:0.#} points");
+
+    private static bool Has(Finding f, string vi, string en) => f.Summary.Contains(vi) || f.Summary.Contains(en);
 
     /// <summary>Câu mô tả một phát hiện, kèm điểm.</summary>
     public static (EventSeverity severity, string text) Describe(Finding f)
     {
-        string n = f.FarmerName.Length > 0 ? f.FarmerName : "Người chơi";
+        string n = f.FarmerName.Length > 0 ? f.FarmerName : Loc.T("Người chơi", "A player");
         string body = StripName(f.Summary, f.FarmerName);
         string lead = f.RuleId switch
         {
-            "di-chuyen" when f.Summary.Contains("buff tốc độ") => $"Có vẻ {n} đang dùng cheat tốc độ: {body}",
-            "di-chuyen" when f.Summary.Contains("chạy nhanh") => $"Có vẻ {n} đang dùng cheat tốc độ, tốc độ di chuyển của {n} nhanh thất thường: {body}",
-            "di-chuyen" when f.Summary.Contains("dịch chuyển") => $"{n} dịch chuyển bất thường: {body}",
-            "di-chuyen" when f.Summary.Contains("xuyên") => $"Có vẻ {n} đi xuyên tường: {body}",
-            "di-chuyen" when f.Summary.Contains("buff lạ") => $"{n} có buff lạ không thuộc game: {body}",
-            "nang-luong" => $"Có vẻ {n} dùng cheat năng lượng vô hạn: dùng công cụ nhiều lần mà năng lượng không giảm",
-            "than-thiet" => $"Có vẻ {n} dùng cheat thân thiết NPC: {body}",
-            "cay-lon-nhanh" => $"Có vẻ {n} dùng cheat cây lớn nhanh: {body}",
-            "tuoi-nuoc" => $"Có vẻ {n} dùng cheat tự tưới nước: {body}",
-            "nang-cap-cong-cu" => $"Có vẻ {n} nâng cấp công cụ không qua Clint: {body}",
-            "nghe-sai" => $"Có vẻ {n} dùng cheat đổi nghề hay đặt cấp: {body}",
-            "iridium" => $"Có vẻ {n} dùng cheat thêm đồ chất lượng Iridium: {body}",
-            "may-nhanh" => $"Có vẻ {n} dùng cheat chạy nhanh máy chế biến: {body}",
-            "tui-do" => $"Có vẻ {n} dùng cheat mở rộng túi đồ: {body}",
-            "vat-nuoi" => $"Có vẻ {n} dùng cheat tình cảm vật nuôi: {body}",
-            "xay-nhanh" => $"Có vẻ {n} dùng cheat xây nhanh công trình: {body}",
-            "nang-nha" => $"Có vẻ {n} dùng cheat nâng cấp nhà: {body}",
-            "ky-nang" => $"Có vẻ {n} dùng cheat kỹ năng: {body}",
-            "tao-tien" => $"Có vẻ {n} dùng cheat tiền: {body}",
-            "tao-do" => $"Có vẻ {n} dùng cheat tạo đồ: {body}",
-            "tao-da-quy-qi" => $"Có vẻ {n} dùng cheat Đá quý Qi: {body}",
-            _ => $"Nghi {n}: {body}",
+            "di-chuyen" when Has(f, "buff tốc độ", "speed buff") => Loc.T($"Có vẻ {n} đang dùng cheat tốc độ: {body}", $"{n} seems to be using a speed cheat: {body}"),
+            "di-chuyen" when Has(f, "chạy nhanh", "running") => Loc.T($"Có vẻ {n} đang dùng cheat tốc độ, tốc độ di chuyển của {n} nhanh thất thường: {body}", $"{n} seems to be using a speed cheat, moving abnormally fast: {body}"),
+            "di-chuyen" when Has(f, "dịch chuyển", "teleport") => Loc.T($"{n} dịch chuyển bất thường: {body}", $"{n} teleported abnormally: {body}"),
+            "di-chuyen" when Has(f, "xuyên", "through") => Loc.T($"Có vẻ {n} đi xuyên tường: {body}", $"{n} seems to be walking through walls: {body}"),
+            "di-chuyen" when Has(f, "buff lạ", "unknown buff") => Loc.T($"{n} có buff lạ không thuộc game: {body}", $"{n} has an unknown buff that is not from the game: {body}"),
+            "nang-luong" => Loc.T($"Có vẻ {n} dùng cheat năng lượng vô hạn: dùng công cụ nhiều lần mà năng lượng không giảm", $"{n} seems to be using an infinite energy cheat: used tools many times without losing energy"),
+            "than-thiet" => Loc.T($"Có vẻ {n} dùng cheat thân thiết NPC: {body}", $"{n} seems to be using a friendship cheat: {body}"),
+            "cay-lon-nhanh" => Loc.T($"Có vẻ {n} dùng cheat cây lớn nhanh: {body}", $"{n} seems to be using a fast crop growth cheat: {body}"),
+            "tuoi-nuoc" => Loc.T($"Có vẻ {n} dùng cheat tự tưới nước: {body}", $"{n} seems to be using an auto-watering cheat: {body}"),
+            "nang-cap-cong-cu" => Loc.T($"Có vẻ {n} nâng cấp công cụ không qua Clint: {body}", $"{n} seems to have upgraded a tool without Clint: {body}"),
+            "nghe-sai" => Loc.T($"Có vẻ {n} dùng cheat đổi nghề hay đặt cấp: {body}", $"{n} seems to be using a profession or level cheat: {body}"),
+            "iridium" => Loc.T($"Có vẻ {n} dùng cheat thêm đồ chất lượng Iridium: {body}", $"{n} seems to be using a cheat that adds Iridium-quality items: {body}"),
+            "may-nhanh" => Loc.T($"Có vẻ {n} dùng cheat chạy nhanh máy chế biến: {body}", $"{n} seems to be using a cheat that speeds up machines: {body}"),
+            "tui-do" => Loc.T($"Có vẻ {n} dùng cheat mở rộng túi đồ: {body}", $"{n} seems to be using a backpack size cheat: {body}"),
+            "vat-nuoi" => Loc.T($"Có vẻ {n} dùng cheat tình cảm vật nuôi: {body}", $"{n} seems to be using an animal friendship cheat: {body}"),
+            "xay-nhanh" => Loc.T($"Có vẻ {n} dùng cheat xây nhanh công trình: {body}", $"{n} seems to be using a fast construction cheat: {body}"),
+            "nang-nha" => Loc.T($"Có vẻ {n} dùng cheat nâng cấp nhà: {body}", $"{n} seems to be using a house upgrade cheat: {body}"),
+            "ky-nang" => Loc.T($"Có vẻ {n} dùng cheat kỹ năng: {body}", $"{n} seems to be using a skill cheat: {body}"),
+            "tao-tien" => Loc.T($"Có vẻ {n} dùng cheat tiền: {body}", $"{n} seems to be using a money cheat: {body}"),
+            "tao-do" => Loc.T($"Có vẻ {n} dùng cheat tạo đồ: {body}", $"{n} seems to be using an item cheat: {body}"),
+            "tao-da-quy-qi" => Loc.T($"Có vẻ {n} dùng cheat Đá quý Qi: {body}", $"{n} seems to be using a Qi Gem cheat: {body}"),
+            _ => Loc.T($"Nghi {n}: {body}", $"Suspicious: {n}: {body}"),
         };
         var sev = f.Points >= 20 ? EventSeverity.Danger : f.Points >= 3 ? EventSeverity.Warning : EventSeverity.Notice;
-        if (f.Experimental) return (EventSeverity.Notice, $"[Thử nghiệm, có thể bắt nhầm] {Cap(lead)} (chỉ ghi nhật ký, không tính điểm)");
+        if (f.Experimental) return (EventSeverity.Notice, Loc.T($"[Thử nghiệm, có thể bắt nhầm] {Cap(lead)} (chỉ ghi nhật ký, không tính điểm)", $"[Experimental, may be a false alarm] {Cap(lead)} (log only, no points)"));
         return (sev, $"{Cap(lead)} ({Points(f.Points)})");
     }
 
     public static string LevelReached(string name, ScoreLevel level, double score) =>
-        $"{name} lên mức đáng ngờ \"{Messages.LevelName(level)}\" ({score:0} điểm)";
+        Loc.T($"{name} lên mức đáng ngờ \"{Messages.LevelName(level)}\" ({score:0} điểm)", $"{name} reached suspicion level \"{Messages.LevelName(level)}\" ({score:0} points)");
 
-    public static string MoneyReverted(string name, string what) => $"Đã lấy lại {what} gian lận của {name}";
-    public static string RevertPlanned(string name, string what, double seconds) => $"Sẽ lấy lại {what} của {name} sau khoảng {seconds:0} giây";
-    public static string RevertIneffective(string name) => $"{name} đã ghi đè lại phần vừa bị hủy (máy họ giữ lại tiền): mod ngừng hủy ngầm với họ tới hết ngày game, vẫn ghi nhật ký và phạt theo cấu hình";
+    public static string MoneyReverted(string name, string what) => Loc.T($"Đã lấy lại {what} gian lận của {name}", $"Took back {name}'s cheated {what}");
+    public static string RevertPlanned(string name, string what, double seconds) => Loc.T($"Sẽ lấy lại {what} của {name} sau khoảng {seconds:0} giây", $"Will take back {name}'s {what} in about {seconds:0} seconds");
+    public static string RevertIneffective(string name) => Loc.T($"{name} đã ghi đè lại phần vừa bị hủy (máy họ giữ lại tiền): mod ngừng hủy ngầm với họ tới hết ngày game, vẫn ghi nhật ký và phạt theo cấu hình", $"{name} overwrote what was just reverted (their machine keeps the money): the mod stops silent revert for them until the end of the game day, and still logs and fines as configured");
 
-    public static string CropRevertPlanned(string name, int crops, double seconds) => $"Sẽ xử lý {crops} cây bị cheat của {name} sau khoảng {seconds:0} giây";
+    public static string CropRevertPlanned(string name, int crops, double seconds) => Loc.T($"Sẽ xử lý {crops} cây bị cheat của {name} sau khoảng {seconds:0} giây", $"Will handle {crops} cheated crops of {name} in about {seconds:0} seconds");
 
     public static string CropReverted(string name, int applied, int total, int lost, bool kill, bool switchedToKill)
     {
-        string how = kill ? (switchedToKill ? "làm héo (vì {0} đã ghi đè lại)" : "làm héo") : "đặt lại giai đoạn lớn";
-        string head = $"Đã {string.Format(how, name)} {applied}/{total} cây bị cheat của {name}";
-        return lost > 0 ? $"{head}; {lost} cây không hủy được vì đã bị thu hoạch hay đổi" : head;
+        string how = kill ? (switchedToKill ? Loc.T("làm héo (vì {0} đã ghi đè lại)", "withered (because {0} overwrote it)") : Loc.T("làm héo", "withered")) : Loc.T("đặt lại giai đoạn lớn", "reset the growth stage of");
+        string head = Loc.T($"Đã {string.Format(how, name)} {applied}/{total} cây bị cheat của {name}", $"{Cap(string.Format(how, name))} {applied}/{total} cheated crops of {name}");
+        return lost > 0 ? Loc.T($"{head}; {lost} cây không hủy được vì đã bị thu hoạch hay đổi", $"{head}; {lost} could not be reverted because they were harvested or changed") : head;
     }
 
     public static string CropOverwrite(string name, int consecutive, bool switchedToKill) =>
         switchedToKill
-            ? $"{name} đã ghi đè lại cây ngay sau khi bị hủy ({consecutive} lần liên tiếp): mod chuyển sang làm héo cây bị cheat"
-            : $"{name} đã ghi đè farm sau khi đã áp dụng hình phạt (lần {consecutive}/3)";
+            ? Loc.T($"{name} đã ghi đè lại cây ngay sau khi bị hủy ({consecutive} lần liên tiếp): mod chuyển sang làm héo cây bị cheat", $"{name} overwrote the crops right after they were reverted ({consecutive} times in a row): the mod switches to withering the cheated crops")
+            : Loc.T($"{name} đã ghi đè farm sau khi đã áp dụng hình phạt (lần {consecutive}/3)", $"{name} overwrote the farm after the penalty was applied (time {consecutive}/3)");
 
     public static string Fine(string name, int amount, int debt, string reason) =>
-        $"Phạt {name} {amount:N0}g ({reason}); nợ còn {debt:N0}g";
+        Loc.T($"Phạt {name} {amount:N0}g ({reason}); nợ còn {debt:N0}g", $"Fined {name} {amount:N0}g ({reason}); debt left {debt:N0}g");
 
     public static string DebtPaid(string name, int paid, int left) =>
-        left == 0 ? $"{name} đã trả hết nợ (trừ {paid:N0}g)" : $"Trừ {paid:N0}g nợ của {name}; còn nợ {left:N0}g";
+        left == 0 ? Loc.T($"{name} đã trả hết nợ (trừ {paid:N0}g)", $"{name} paid off the debt ({paid:N0}g taken)") : Loc.T($"Trừ {paid:N0}g nợ của {name}; còn nợ {left:N0}g", $"Took {paid:N0}g of {name}'s debt; {left:N0}g left");
 }
 
 /// <summary>Các loại hoàn tác. Dữ liệu từng loại: xem <see cref="UndoPayload"/>.</summary>

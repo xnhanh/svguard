@@ -93,8 +93,9 @@ public sealed class GuardEngine
                     {
                         RuleId = "cay-lon-nhanh", FarmerId = id, FarmerName = _names.GetValueOrDefault(id) ?? "", Tick = tick, GameDay = world.GameDay, TimeOfDay = 0,
                         Points = _o.CropGrowthPoints, Fineable = true,
-                        Summary = $"cây lớn giữa ngày ở {hit.Location}: {hit.Count} cây",
-                        Explanation = $"{hit.Count} cây ở {hit.Location} lớn thêm giai đoạn giữa ngày (giai đoạn lớn chỉ đổi lúc qua ngày), và người này đứng một mình ở đó. Có thể là menu cheat cho cây lớn ngay.",
+                        Summary = Loc.T($"cây lớn giữa ngày ở {hit.Location}: {hit.Count} cây", $"mid-day crop growth at {hit.Location}: {hit.Count} crops"),
+                        Explanation = Loc.T($"{hit.Count} cây ở {hit.Location} lớn thêm giai đoạn giữa ngày (giai đoạn lớn chỉ đổi lúc qua ngày), và người này đứng một mình ở đó. Có thể là menu cheat cho cây lớn ngay.",
+                                            $"{hit.Count} crops at {hit.Location} advanced a growth stage mid-day (growth stages only change overnight), and this player was alone there. Possibly a cheat menu that grows crops instantly."),
                     });
                     PlanCropRevert(id, hit, world.GameDay, tick);
                 }
@@ -111,9 +112,11 @@ public sealed class GuardEngine
                     {
                         RuleId = "tuoi-nuoc", FarmerId = id, FarmerName = _names.GetValueOrDefault(id) ?? "", Tick = tick, GameDay = world.GameDay, TimeOfDay = 0,
                         Points = _o.AutoWaterPoints, Fineable = true,
-                        Summary = $"{hit.Tiles} ô đất được tưới cùng lúc ở {hit.Location}",
-                        Explanation = $"{hit.Tiles} ô đất ở {hit.Location} đổi sang đã tưới giữa hai lần chụp" + (hit.CanNearby ? " (dù có người cầm bình tưới, bình tưới chỉ tưới vài chục ô một lần)" : " mà không ai cầm bình tưới") +
+                        Summary = Loc.T($"{hit.Tiles} ô đất được tưới cùng lúc ở {hit.Location}", $"{hit.Tiles} soil tiles watered at once at {hit.Location}"),
+                        Explanation = Loc.T($"{hit.Tiles} ô đất ở {hit.Location} đổi sang đã tưới giữa hai lần chụp" + (hit.CanNearby ? " (dù có người cầm bình tưới, bình tưới chỉ tưới vài chục ô một lần)" : " mà không ai cầm bình tưới") +
                                       ". Mưa, vòi phun và tưới giúp chỉ chạy lúc qua ngày. Có thể là menu cheat tự tưới nước.",
+                                      $"{hit.Tiles} soil tiles at {hit.Location} became watered between two samples" + (hit.CanNearby ? " (even with someone holding a watering can, a can only waters a few dozen tiles at once)" : " with nobody holding a watering can") +
+                                      ". Rain, sprinklers and helpers only act overnight. Possibly an auto-watering cheat menu."),
                     });
             }
         }
@@ -215,7 +218,7 @@ public sealed class GuardEngine
         st.Amount += amount;
         st.Principal += amount;
         RevertQueueVersion++;
-        _fines.Add(new MovementFine(plan.FarmerId, plan.FarmerName, amount, $"{count} cây cheat không hủy được ở {plan.Location} ({_o.LostCropFineGold}g mỗi cây)", st.Amount));
+        _fines.Add(new MovementFine(plan.FarmerId, plan.FarmerName, amount, Loc.T($"{count} cây cheat không hủy được ở {plan.Location} ({_o.LostCropFineGold}g mỗi cây)", $"{count} cheated crops that could not be reverted at {plan.Location} ({_o.LostCropFineGold}g each)"), st.Amount));
         CollectFineNow(plan.FarmerId, plan.FarmerName, amount);
     }
 
@@ -992,8 +995,8 @@ public sealed class GuardEngine
             if (streak >= Math.Max(1, _o.RevertOverwriteLimit))
             {
                 _fixBlocked[key] = day; _fixStreak.Remove(key);
-                string who = _names.GetValueOrDefault(hit.Owner) ?? "Người chơi";
-                _notices.Add(new TeamAlert($"{who} đã ghi đè lại phần {(kind == "machine" ? "máy" : "vật nuôi")} vừa được sửa (máy họ giữ lại): mod ngừng sửa loại này với họ tới hết ngày game"));
+                string who = _names.GetValueOrDefault(hit.Owner) ?? Loc.T("Người chơi", "A player");
+                _notices.Add(new TeamAlert(Loc.T($"{who} đã ghi đè lại phần {(kind == "machine" ? "máy" : "vật nuôi")} vừa được sửa (máy họ giữ lại): mod ngừng sửa loại này với họ tới hết ngày game", $"{who} overwrote the {(kind == "machine" ? "machine" : "animal")} fix (their machine keeps it): the mod stops fixing this kind for them until the end of the game day")));
                 return;
             }
         }

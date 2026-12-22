@@ -88,9 +88,11 @@ internal sealed class WorldWatchers
         foreach (var key in _machines.Keys.Where(k => !seen.Contains(k)).ToList()) _machines.Remove(key);
         foreach (var (owner, v) in byOwner)
             hits.Add(new WorldHit("may-nhanh", owner,
-                $"{v.count} máy chạy nhanh bất thường ở {v.where}",
-                $"{v.count} máy chế biến của người này (chủ máy ghi lúc đặt) giảm thời gian chờ tới {v.drop} phút trong khi giờ game chỉ trôi khoảng {v.allowed - 10 - _o.MachineFastSlackMinutes} phút (ví dụ {v.what} ở {v.where}). " +
-                "Máy chỉ giảm thời gian theo giờ game; làm xong sớm hơn là cheat chạy nhanh máy, hoặc mod đổi tốc độ máy.", _o.FastMachinePoints, Experimental: true, Fixes: fixesBy.GetValueOrDefault(owner)));
+                Loc.T($"{v.count} máy chạy nhanh bất thường ở {v.where}", $"{v.count} machines running abnormally fast at {v.where}"),
+                Loc.T($"{v.count} máy chế biến của người này (chủ máy ghi lúc đặt) giảm thời gian chờ tới {v.drop} phút trong khi giờ game chỉ trôi khoảng {v.allowed - 10 - _o.MachineFastSlackMinutes} phút (ví dụ {v.what} ở {v.where}). " +
+                "Máy chỉ giảm thời gian theo giờ game; làm xong sớm hơn là cheat chạy nhanh máy, hoặc mod đổi tốc độ máy.",
+                $"{v.count} processing machines of this player (the owner is recorded when placed) cut their wait time by up to {v.drop} minutes while game time only passed about {v.allowed - 10 - _o.MachineFastSlackMinutes} minutes (for example {v.what} at {v.where}). " +
+                "Machines only count down with game time; finishing earlier means a fast-machine cheat, or a mod that changes machine speed."), _o.FastMachinePoints, Experimental: true, Fixes: fixesBy.GetValueOrDefault(owner)));
     }
 
     private void Animals(WorldSample w, Func<long, bool> observed, List<WorldHit> hits)
@@ -113,9 +115,11 @@ internal sealed class WorldWatchers
         foreach (var id in _animals.Keys.Where(k => !seen.Contains(k)).ToList()) _animals.Remove(id);
         foreach (var (owner, v) in byOwner)
             hits.Add(new WorldHit("vat-nuoi", owner,
-                $"tình cảm vật nuôi tăng vọt: {v.count} con (tối đa +{v.jump})",
-                $"{v.count} vật nuôi của người này tăng tình cảm tới +{v.jump} chỉ trong vài giây (ví dụ {v.name} ở {v.where}). Mỗi lần vuốt ve game cộng 15 (30 nếu có nghề), cho ăn cộng 8 hay 16, mỗi ngày một lần; " +
-                "nhảy lên đầy tim ngay là cheat tình cảm vật nuôi.", _o.AnimalFriendshipPoints, Experimental: true, Fixes: fixesBy.GetValueOrDefault(owner)));
+                Loc.T($"tình cảm vật nuôi tăng vọt: {v.count} con (tối đa +{v.jump})", $"animal friendship spike: {v.count} animals (up to +{v.jump})"),
+                Loc.T($"{v.count} vật nuôi của người này tăng tình cảm tới +{v.jump} chỉ trong vài giây (ví dụ {v.name} ở {v.where}). Mỗi lần vuốt ve game cộng 15 (30 nếu có nghề), cho ăn cộng 8 hay 16, mỗi ngày một lần; " +
+                "nhảy lên đầy tim ngay là cheat tình cảm vật nuôi.",
+                $"{v.count} animals of this player gained up to +{v.jump} friendship within a few seconds (for example {v.name} at {v.where}). Petting gives 15 (30 with the profession), feeding gives 8 or 16, once a day; " +
+                "jumping to full hearts at once is an animal friendship cheat."), _o.AnimalFriendshipPoints, Experimental: true, Fixes: fixesBy.GetValueOrDefault(owner)));
     }
 
     private void Buildings(WorldSample w, Func<long, bool> observed, List<WorldHit> hits)
@@ -137,17 +141,20 @@ internal sealed class WorldWatchers
         foreach (var k in _buildings.Keys.Where(k => !seen.Contains(k)).ToList()) _buildings.Remove(k);
         foreach (var (owner, v) in byOwner)
             hits.Add(new WorldHit("xay-nhanh", owner,
-                $"{v.count} công trình xây hay nâng cấp xong sớm (ví dụ {v.type})",
-                $"Số ngày xây hay nâng cấp của {v.count} công trình do người này đặt giảm ngay giữa ngày (từ {v.fromBuild} ngày), ví dụ {v.type} ở {v.where}. " +
-                "Robin chỉ trừ ngày lúc qua đêm; công trình của Wizard xong ngay và không bị tính. Giảm giữa ngày là cheat xây nhanh.", _o.FastBuildPoints));
+                Loc.T($"{v.count} công trình xây hay nâng cấp xong sớm (ví dụ {v.type})", $"{v.count} buildings finished building or upgrading early (for example {v.type})"),
+                Loc.T($"Số ngày xây hay nâng cấp của {v.count} công trình do người này đặt giảm ngay giữa ngày (từ {v.fromBuild} ngày), ví dụ {v.type} ở {v.where}. " +
+                "Robin chỉ trừ ngày lúc qua đêm; công trình của Wizard xong ngay và không bị tính. Giảm giữa ngày là cheat xây nhanh.",
+                $"The build or upgrade days of {v.count} buildings placed by this player dropped mid-day (from {v.fromBuild} days), for example {v.type} at {v.where}. " +
+                "Robin only counts days down overnight; Wizard buildings finish at once and don't count. A mid-day drop is a fast-construction cheat."), _o.FastBuildPoints));
     }
 
     private void LuckCheck(WorldSample w, List<WorldHit> hits)
     {
         if (!_o.EnableLuckAlertRule || w.DailyLuck is not double luck) { _luck = null; return; }
         if (_luck is double prev && Math.Abs(luck - prev) > 0.0005 && Math.Abs(Math.Abs(luck) - 0.12) > 0.0005)
-            hits.Add(new WorldHit("van-may", 0, $"vận may chung đổi giữa ngày từ {prev:0.###} sang {luck:0.###}",
-                $"Vận may chung của đội đổi từ {prev:0.###} sang {luck:0.###} giữa ngày. Game chỉ đặt vận may lúc sang ngày, hoặc đúng 0.12 hay -0.12 khi cúng ở tượng. Có thể là menu cheat đổi vận may; không biết ai làm.", 0, Experimental: true));
+            hits.Add(new WorldHit("van-may", 0, Loc.T($"vận may chung đổi giữa ngày từ {prev:0.###} sang {luck:0.###}", $"team luck changed mid-day from {prev:0.###} to {luck:0.###}"),
+                Loc.T($"Vận may chung của đội đổi từ {prev:0.###} sang {luck:0.###} giữa ngày. Game chỉ đặt vận may lúc sang ngày, hoặc đúng 0.12 hay -0.12 khi cúng ở tượng. Có thể là menu cheat đổi vận may; không biết ai làm.",
+                $"The team's luck changed from {prev:0.###} to {luck:0.###} mid-day. The game only sets luck at the start of a day, or to exactly 0.12 or -0.12 at the statue. Possibly a luck cheat menu; can't tell who."), 0, Experimental: true));
         _luck = luck;
     }
 }

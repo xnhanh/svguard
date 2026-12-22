@@ -15,10 +15,10 @@ public static class Messages
 
     public static string LevelName(ScoreLevel level) => level switch
     {
-        ScoreLevel.Low => "thấp",
-        ScoreLevel.Medium => "trung bình",
-        ScoreLevel.High => "cao",
-        ScoreLevel.VeryHigh => "rất cao",
-        _ => "không",
+        ScoreLevel.Low => Loc.T("thấp", "low"),
+        ScoreLevel.Medium => Loc.T("trung bình", "medium"),
+        ScoreLevel.High => Loc.T("cao", "high"),
+        ScoreLevel.VeryHigh => Loc.T("rất cao", "very high"),
+        _ => Loc.T("không", "none"),
     };
 }

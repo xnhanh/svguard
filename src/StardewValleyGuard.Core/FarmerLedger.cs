@@ -424,8 +424,10 @@ internal sealed class FarmerLedger
     {
         long now = cur.Tick;
         string tried =
-            $"Nguồn còn lại lúc xét: đồ vừa mất trị giá {_lostValue.Sum(c => c.Remaining):0}, " +
-            $"tiền vừa tiêu {_spent.Sum(c => c.Remaining):0}, tiền giao hàng chờ {_payout.Sum(c => c.Remaining):0}.";
+            Loc.T($"Nguồn còn lại lúc xét: đồ vừa mất trị giá {_lostValue.Sum(c => c.Remaining):0}, " +
+            $"tiền vừa tiêu {_spent.Sum(c => c.Remaining):0}, tiền giao hàng chờ {_payout.Sum(c => c.Remaining):0}.",
+            $"Sources left when checked: items just lost worth {_lostValue.Sum(c => c.Remaining):0}, " +
+            $"money just spent {_spent.Sum(c => c.Remaining):0}, shipping money waiting {_payout.Sum(c => c.Remaining):0}.");
 
         foreach (var d in _moneyDebts.Where(d => now - d.Tick >= _o.GraceTicks).ToList())
         {
@@ -445,7 +447,7 @@ internal sealed class FarmerLedger
             {
                 FarmerId = cur.FarmerId, FarmerName = cur.Name, Tick = d.Tick, GameDay = d.GameDay, TimeOfDay = d.TimeOfDay,
                 Count = d.Count, Location = d.Location,
-                SourcesTried = $"Nguồn Đá quý còn lại lúc xét: {_gemCredits.Where(c => c.Remaining > 0 && c.Expire >= now).Sum(c => c.Remaining)} viên chờ ghép.",
+                SourcesTried = Loc.T($"Nguồn Đá quý còn lại lúc xét: {_gemCredits.Where(c => c.Remaining > 0 && c.Expire >= now).Sum(c => c.Remaining)} viên chờ ghép.", $"Qi Gem sources left when checked: {_gemCredits.Where(c => c.Remaining > 0 && c.Expire >= now).Sum(c => c.Remaining)} waiting to be matched."),
             });
         }
         foreach (var d in _itemDebts.Where(d => now - d.Tick >= _o.GraceTicks).ToList())

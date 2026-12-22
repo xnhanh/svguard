@@ -32,6 +32,11 @@ internal sealed class OptionDef
     public double Min, Max, Step;
     public bool IsInt;
 
+    /// <summary>Chữ hiển thị theo ngôn ngữ đang chọn (Label vẫn là định danh tiếng Việt của dòng).</summary>
+    public string Text => OptionTexts.Label(Label);
+    public string TipText => OptionTexts.Tip(Label, Tip);
+    public string UnitText => OptionTexts.Unit(Unit);
+
     public Func<string>? GetChoice;
     public Action<string>? SetChoice;
     public string[] Choices = Array.Empty<string>();
@@ -42,8 +47,8 @@ internal sealed class OptionDef
     /// <summary>Giá trị hiện tại dạng chữ để hiển thị và so sánh.</summary>
     public string ValueText() => Kind switch
     {
-        OptionKind.Bool => GetBool!() ? "Bật" : "Tắt",
-        OptionKind.Number => FormatNumber(GetNum!()) + (Unit.Length > 0 ? " " + Unit : ""),
+        OptionKind.Bool => GetBool!() ? Loc.T("Bật", "On") : Loc.T("Tắt", "Off"),
+        OptionKind.Number => FormatNumber(GetNum!()) + (Unit.Length > 0 ? " " + UnitText : ""),
         OptionKind.Choice => ChoiceLabel(GetChoice!()),
         _ => "",
     };
@@ -91,9 +96,12 @@ internal static class ConfigSchema
 
         // ---------------- Tab "Cơ bản": những thứ host hay đổi nhất ----------------
         Section("Cơ bản", TabOrder[0]);
+        Choice("Ngôn ngữ / Language", "Ngôn ngữ của menu, nhật ký và thông báo. Tự động: tiếng Việt nếu Windows hoặc game đang dùng tiếng Việt, ngoài ra là tiếng Anh. Language of the menu, log and messages. Auto: Vietnamese if Windows or the game uses Vietnamese, otherwise English.",
+            () => C().Language.ToString(), v => C().Language = Enum.Parse<UiLanguage>(v), Enum.GetNames<UiLanguage>(),
+            v => v == nameof(UiLanguage.Vietnamese) ? "Tiếng Việt" : v == nameof(UiLanguage.English) ? "English" : "Auto / Tự động");
         Choice("Khi phát hiện gian lận", "Chỉ báo: ghi log và báo lên màn hình host. Báo và nhắn: thêm nhắn riêng cho người chơi từ mức Trung bình.",
             () => C().Mode.ToString(), v => C().Mode = Enum.Parse<GuardMode>(v), Enum.GetNames<GuardMode>(),
-            v => v == nameof(GuardMode.Warn) ? "Báo và nhắn người chơi" : "Chỉ báo cho host");
+            v => v == nameof(GuardMode.Warn) ? Loc.T("Báo và nhắn người chơi", "Report and message players") : Loc.T("Chỉ báo cho host", "Report to host only"));
         Choice("Báo lên màn hình từ mức", "Khi điểm nghi ngờ của ai lên tới mức này, hiện thông báo đỏ trên màn hình host.",
             () => C().HudAlertMinLevel.ToString(), v => C().HudAlertMinLevel = Enum.Parse<ScoreLevel>(v),
             new[] { nameof(ScoreLevel.Low), nameof(ScoreLevel.Medium), nameof(ScoreLevel.High), nameof(ScoreLevel.VeryHigh) },
@@ -159,7 +167,7 @@ internal static class ConfigSchema
         Bool("Lấy lại đồ cheat khỏi rương", "Lấy lại khỏi rương (host sửa được) đồ dính cheat người đó vừa cất, sau trễ ngẫu nhiên; chỉ khi bật hủy ngầm và họ tới mức hủy. Hoàn tác được ở tab Nhật ký. Mặc định BẬT, nhưng chỉ chạy khi Bật hủy ngầm đang bật.", () => D().RevertTaintedChestItems, v => D().RevertTaintedChestItems = v, danger: true);
         Choice("Cách hủy cây", "Đặt lại giai đoạn: cây trở về trước lần cheat. Làm héo: cây vừa bị cheat chết luôn, người cheat mất cả hạt giống và công trồng. Chỉ đụng đúng cây của người đó, không đụng cây khác trên nông trại chung.",
             () => D().CropRevertMode.ToString(), v => D().CropRevertMode = Enum.Parse<CropRevertMode>(v),
-            new[] { nameof(CropRevertMode.Reset), nameof(CropRevertMode.Kill) }, v => v == nameof(CropRevertMode.Kill) ? "Làm héo cây" : "Đặt lại giai đoạn");
+            new[] { nameof(CropRevertMode.Reset), nameof(CropRevertMode.Kill) }, v => v == nameof(CropRevertMode.Kill) ? Loc.T("Làm héo cây", "Wither the crop") : Loc.T("Đặt lại giai đoạn", "Reset the stage"));
         Bool("Phạt cây không hủy được", "Mỗi cây cheat mà host không hủy được (đã bị thu hoạch hay đổi trước giờ hủy, để lách) bị cộng vào nợ, trừ dần như khoản vay. Chỉ ví riêng. Mặc định tắt.",
             () => D().FineLostCrops, v => D().FineLostCrops = v, danger: true);
         Num("Tiền phạt mỗi cây", "Số tiền cộng vào nợ cho mỗi cây cheat không hủy được. Mặc định 80g.", "g",

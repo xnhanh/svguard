@@ -1,3 +1,4 @@
+using StardewValleyGuard.Core;
 using System;
 using StardewModdingAPI;
 
@@ -40,25 +41,25 @@ internal sealed class ConfigMenu
         var api = _api;
         var m = _manifest;
         api.Register(m, reset: () => _config().CopyFrom(new ModConfig()), save: _afterSave);
-        api.AddParagraph(m, () => "Chỉ có tác dụng trên máy host: máy farmhand không theo dõi gì. Bấm Lưu để áp dụng ngay. Bật/tắt luật chỉ làm mới sổ cái và điểm của ván đang chơi.");
+        api.AddParagraph(m, () => Loc.T("Chỉ có tác dụng trên máy host: máy farmhand không theo dõi gì. Bấm Lưu để áp dụng ngay. Bật/tắt luật chỉ làm mới sổ cái và điểm của ván đang chơi.", "Only works on the host machine: farmhand machines watch nothing. Press Save to apply immediately. Turning rules on or off only refreshes the ledger and scores of the current game."));
 
         foreach (var d in ConfigSchema.Build(_config))
         {
             var o = d;
-            Func<string>? tip = string.IsNullOrEmpty(o.Tip) ? null : () => o.Tip;
+            Func<string>? tip = string.IsNullOrEmpty(o.Tip) ? null : () => o.TipText;
             switch (o.Kind)
             {
-                case OptionKind.Section: api.AddSectionTitle(m, () => o.Label); break;
-                case OptionKind.Paragraph: api.AddParagraph(m, () => o.Label); break;
-                case OptionKind.Bool: api.AddBoolOption(m, o.GetBool!, o.SetBool!, () => o.Label, tip); break;
+                case OptionKind.Section: api.AddSectionTitle(m, () => o.Text); break;
+                case OptionKind.Paragraph: api.AddParagraph(m, () => o.Text); break;
+                case OptionKind.Bool: api.AddBoolOption(m, o.GetBool!, o.SetBool!, () => o.Text, tip); break;
                 case OptionKind.Number when o.IsInt:
-                    api.AddNumberOption(m, () => (int)o.GetNum!(), v => o.SetNum!(v), () => o.Label, tip, (int)o.Min, (int)o.Max, (int)o.Step);
+                    api.AddNumberOption(m, () => (int)o.GetNum!(), v => o.SetNum!(v), () => o.Text, tip, (int)o.Min, (int)o.Max, (int)o.Step);
                     break;
                 case OptionKind.Number:
-                    api.AddNumberOption(m, () => (float)o.GetNum!(), v => o.SetNum!(v), () => o.Label, tip, (float)o.Min, (float)o.Max, (float)o.Step);
+                    api.AddNumberOption(m, () => (float)o.GetNum!(), v => o.SetNum!(v), () => o.Text, tip, (float)o.Min, (float)o.Max, (float)o.Step);
                     break;
                 case OptionKind.Choice:
-                    api.AddTextOption(m, o.GetChoice!, o.SetChoice!, () => o.Label, tip, o.Choices, o.ChoiceLabel);
+                    api.AddTextOption(m, o.GetChoice!, o.SetChoice!, () => o.Text, tip, o.Choices, o.ChoiceLabel);
                     break;
             }
         }

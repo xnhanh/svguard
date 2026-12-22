@@ -10,9 +10,12 @@ Source and releases: <https://github.com/xnhanh/svguard>
 
 > **Status:** this is a hobby project I work on in my spare time, so updates come whenever I can. Issues and pull requests are always welcome. I read every one, though replies may take a little while.
 
-The menu, event log and console messages are in Vietnamese for now. This page gives the Vietnamese labels you need, with their meaning.
+The menu, event log and messages are in English or Vietnamese: set it under Basics, Language (Auto, English or Vietnamese). Auto picks Vietnamese when Windows or the game uses Vietnamese, and English otherwise.
 
-<!-- Screenshots to add: images/menu.png (the ~ menu, tab Luật) and images/log.png (tab Nhật ký). Then show them here with ![The settings menu](images/menu.png) -->
+Some parts are still Vietnamese only: the `svguard doctor` and `svguard report` output, detailed log files, and code comments and rule ids.
+
+
+<!-- Screenshots to add: images/menu.png (the ~ menu, tab Rules) and images/log.png (tab Log). Then show them here with ![The settings menu](images/menu.png) -->
 
 ## Install
 
@@ -28,12 +31,12 @@ Use separate wallets if you can. With a shared wallet the mod can't tell whose m
 
 The mod checks each farmhand every half second and gives them a suspicion score. Each suspicious event adds points, and points fade over time (halving about every 10 minutes). When someone reaches "medium" you get an alert on screen.
 
-| Level | In the mod | From |
-| --- | --- | --- |
-| Low | thấp | 5 points |
-| Medium | trung bình | 15 points |
-| High | cao | 40 points |
-| Very high | rất cao | 100 points |
+| Level | From |
+| --- | --- |
+| Low | 5 points |
+| Medium | 15 points |
+| High | 40 points |
+| Very high | 100 points |
 
 A score is a hint, not proof. Check the reasons before you blame anyone.
 
@@ -45,13 +48,13 @@ Menu tabs:
 
 | Tab | Contents |
 | --- | --- |
-| Cơ bản (Basics) | How and when you are alerted |
-| Luật (Rules) | What the mod watches for |
-| Phản ứng (Reactions) | What the mod may do about it |
-| Nâng cao (Advanced) | Fine-tuning |
-| Nhật ký (Log) | What happened, with an Undo button |
+| Basics | How and when you are alerted |
+| Rules | What the mod watches for |
+| Reactions | What the mod may do about it |
+| Advanced | Fine-tuning |
+| Log | What happened, with an Undo button |
 
-Click a number to type a value, then press Lưu (Save).
+Click a number to type a value, then press Save.
 
 ## What it can and can't do
 
@@ -80,23 +83,23 @@ Rules that are off by default: bigger backpack without paying Pierre, house upgr
 
 ## Reactions
 
-All off by default, in the Phản ứng (Reactions) tab. I suggest playing a few sessions in report-only mode first.
+All off by default, in the Reactions tab. I suggest playing a few sessions in report-only mode first.
 
 | To do this | Turn on | Effect |
 | --- | --- | --- |
-| Take back cheated money | Bật hủy ngầm | After a short random delay the host removes the cheated amount |
-| Take cheated items out of chests | Bật hủy ngầm (and Lấy lại đồ cheat khỏi rương, on by default) | Flagged items that player just stored are removed |
-| Undo crops grown by cheats | Bật hủy ngầm and Hủy cả cây lớn giữa ngày | The crop is reset to its earlier stage or withered, as chosen in Cách hủy cây |
-| Slow the cheater's own machines | Máy chạy chậm hơn | Only machines they placed |
-| Stop the cheater's own crops growing some nights | Cây không lớn một số đêm | Only crops they planted |
-| Make the cheater's own animals do worse | Vật nuôi kém hơn | Only animals they own |
+| Take back cheated money | Enable silent revert | After a short random delay the host removes the cheated amount |
+| Take cheated items out of chests | Enable silent revert (and Take cheated items out of chests, on by default) | Flagged items that player just stored are removed |
+| Undo crops grown by cheats | Enable silent revert and Also revert mid-day crop growth | The crop is reset to its earlier stage or withered, as chosen in How to revert crops |
+| Slow the cheater's own machines | Slower machines | Only machines they placed |
+| Stop the cheater's own crops growing some nights | Crops skip growing some nights | Only crops they planted |
+| Make the cheater's own animals do worse | Animals do worse | Only animals they own |
 
-- By default a reaction only runs once a player's score is high. You can lower or raise that level in the Phản ứng tab.
+- By default a reaction only runs once a player's score is high. You can lower or raise that level in the Reactions tab.
 - Taking money back works on cheats that add money. If a cheat keeps locking the money at a fixed amount, the mod stops and says so in the log.
-- If the cheated money was already spent, the rest becomes a debt plus 10%. It is taken from the player's wallet above 300g (switch Thu nợ thẳng từ ví, on by default) and from half of the money they earn later. It only runs when the money reaction or money fines are on. This is experimental; turn it off with Trừ dần nợ.
+- If the cheated money was already spent, the rest becomes a debt plus 10%. It is taken from the player's wallet above 300g (switch Collect debt straight from the wallet, on by default) and from half of the money they earn later. It only runs when the money reaction or money fines are on. This is experimental; turn it off with Pay off debt gradually.
 - Experimental, off by default: noticing machines that finish too fast, animals whose friendship jumps, and luck that changes mid-day; automatic fixing of those machines and animals; money fines.
 
-If the mod got it wrong, open the Nhật ký tab, select the line and press Hoàn tác (Undo), then again to confirm. Some things can't be restored, such as a crop that was already harvested.
+If the mod got it wrong, open the Log tab, select the line and press Undo, then again to confirm. Some things can't be restored, such as a crop that was already harvested.
 
 ## Console commands
 
@@ -123,7 +126,7 @@ Tried in a real game, with a host and one farmhand using CJB Cheats Menu: money 
 
 Only checked by automated tests so far: everything else. That includes the seven rules above that are off by default, the experimental machine and animal features, penalties on a cheater's own machines, crops and animals, taking items back from chests, and the allowed-mods list.
 
-To try the off-by-default rules, turn them on in the Luật tab, or set these to `true` in the `Detection` block of `config.json`: `EnableBackpackRule`, `EnableHouseUpgradeRule`, `EnableFastBuildRule`, `EnableAutoWaterRule`, `EnableToolUpgradeRule`, `EnableProfessionRule`, `EnableIridiumRule`. Test them yourself before trusting the results.
+To try the off-by-default rules, turn them on in the Rules tab, or set these to `true` in the `Detection` block of `config.json`: `EnableBackpackRule`, `EnableHouseUpgradeRule`, `EnableFastBuildRule`, `EnableAutoWaterRule`, `EnableToolUpgradeRule`, `EnableProfessionRule`, `EnableIridiumRule`. Test them yourself before trusting the results.
 
 ## Configuration
 
@@ -148,7 +151,7 @@ dotnet build src/StardewValleyGuard.Mod -p:GamePath="<Stardew Valley install fol
 
 The build copies the mod into the game's `Mods` folder. `StardewValleyGuard.Core` is plain C# and needs no game, so the tests run without it.
 
-Code comments, test names and rule IDs (such as `tui-do` and `nang-nha`) are in Vietnamese; class and method names are in English. If you fork it for English-speaking players, translating the in-game text is the place to start.
+Code comments, test names and rule IDs (such as `tui-do` and `nang-nha`) are in Vietnamese; class and method names are in English. Translations: the English texts live next to the Vietnamese ones in the code (`Loc.T(vi, en)`) and in `OptionTexts.cs` for the settings rows; adding another language means extending those.
 
 ## Inspiration
 
