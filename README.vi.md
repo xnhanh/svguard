@@ -152,7 +152,7 @@ Chú thích trong mã, tên test và mã luật (như `tui-do`, `nang-nha`) bằ
 
 ## Nguồn cảm hứng
 
-Ý tưởng so trạng thái mà host thấy được, chấm điểm nghi ngờ và kiểm tra danh sách mod SMAPI lấy cảm hứng từ mod **Stardew Anti-Cheat** của Olwtelet trên Nexus. Mod đó không có giấy phép mở, nên dự án này không mở, chép, dịch hay viết lại code của họ. Mọi dòng code ở đây viết độc lập.
+Ý tưởng so sánh trạng thái mà host thấy, chấm điểm nghi ngờ và kiểm tra danh sách mod SMAPI được lấy cảm hứng từ mod [Stardew Anti-Cheat](https://www.nexusmods.com/stardewvalley/mods/51372) của Olwtelet trên Nexus. Cảm ơn tác giả. Code của dự án này được viết độc lập, không dựa trên code của mod đó.
 
 ## Ủng hộ
 

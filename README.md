@@ -152,7 +152,7 @@ Code comments, test names and rule IDs (such as `tui-do` and `nang-nha`) are in 
 
 ## Inspiration
 
-The idea of comparing what the host can see, scoring suspicion and checking SMAPI mod lists comes from **Stardew Anti-Cheat** by Olwtelet on Nexus. That mod has no open license, so this project does not open, copy, translate or rewrite its code. Every line here was written independently.
+The idea of comparing what the host can see, scoring suspicion and checking SMAPI mod lists was inspired by [Stardew Anti-Cheat](https://www.nexusmods.com/stardewvalley/mods/51372) by Olwtelet on Nexus. Thank you to the author. The code in this project was written independently and is not based on that mod's code.
 
 ## Support
 
