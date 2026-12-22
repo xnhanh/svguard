@@ -6,7 +6,7 @@ A SMAPI mod for multiplayer Stardew Valley 1.6. It runs on the host, notices whe
 
 Only the host needs it. It starts in report-only mode: every reaction is off until you turn it on, and it never kicks anyone by itself.
 
-Source and releases: <https://github.com/xnhanh/svguard>
+Source and releases: <https://github.com/xnhanh/svguard> · Nexus Mods: <https://www.nexusmods.com/stardewvalley/mods/57524>
 
 > **Status:** this is a hobby project I work on in my spare time, so updates come whenever I can. Issues and pull requests are always welcome. I read every one, though replies may take a little while.
 

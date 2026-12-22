@@ -6,7 +6,7 @@ Mod SMAPI cho Stardew Valley 1.6 chơi nhiều người. Mod chạy trên máy h
 
 Chỉ máy host cần cài. Mod bắt đầu ở chế độ chỉ báo cáo: mọi phản ứng đều tắt cho tới khi bạn bật, và mod không bao giờ tự kick ai.
 
-Mã nguồn và bản phát hành: <https://github.com/xnhanh/svguard>
+Mã nguồn và bản phát hành: <https://github.com/xnhanh/svguard> · Nexus Mods: <https://www.nexusmods.com/stardewvalley/mods/57524>
 
 > **Tình trạng:** đây là dự án mình làm vào thời gian rảnh, nên cập nhật khi có dịp. Bạn cứ thoải mái báo lỗi hay gửi đóng góp, mình đều đọc hết, chỉ là đôi khi trả lời hơi chậm.
 

@@ -9,5 +9,5 @@
   "Dependencies": [
     { "UniqueID": "spacechase0.GenericModConfigMenu", "IsRequired": false }
   ],
-  "UpdateKeys": [ "GitHub:xnhanh/svguard" ]
+  "UpdateKeys": [ "GitHub:xnhanh/svguard", "Nexus:57524" ]
 }
