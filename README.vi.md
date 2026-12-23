@@ -2,6 +2,13 @@
 
 *[English](README.md) · Tiếng Việt*
 
+> [!WARNING]
+> **Hãy sao lưu file save trước.** Khi bạn bật một phản ứng, mod sẽ thay đổi save chung. Nó có thể lấy lại tiền, lấy đồ khỏi rương, đặt lại hoặc làm héo cây, và với các tùy chọn thử nghiệm còn có thể làm máy chạy chậm, cây không lớn, vật nuôi kém vui hoặc thu nợ. Việc phát hiện có thể sai, nhất là khi có mod khác thay đổi tiền, đồ hay tốc độ, nên người chơi trung thực có thể mất tiến trình.
+>
+> Hãy để chế độ chỉ báo cáo (mặc định) vài buổi và xem log trước khi bật phản ứng. Các tính năng thử nghiệm dễ báo nhầm người trung thực hơn.
+>
+> Nếu mod làm nhầm, mở tab Nhật ký và bấm Hoàn tác, hoặc chạy `svguard undo` trong console SMAPI. Một số thứ không khôi phục được, ví dụ cây đã thu hoạch.
+
 Mod SMAPI cho Stardew Valley 1.6 chơi nhiều người. Mod chạy trên máy host, nhận ra khi farmhand dùng cheat (CJB Cheats Menu và các công cụ tương tự), cho host biết vì sao, và có thể (nếu bạn bật) gỡ lại một phần những gì cheat làm với nông trại chung.
 
 Chỉ máy host cần cài. Mod bắt đầu ở chế độ chỉ báo cáo: mọi phản ứng đều tắt cho tới khi bạn bật, và mod không bao giờ tự kick ai.

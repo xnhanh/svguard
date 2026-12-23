@@ -2,6 +2,13 @@
 
 *English · [Tiếng Việt](README.vi.md)*
 
+> [!WARNING]
+> **Back up your save first.** Once you turn a reaction on, this mod changes the shared save. It can take money back, remove items from chests, reset or wither crops, and with experimental options it can slow machines, stop crops growing, make animals unhappy or collect debt. Detection can be wrong, especially alongside other mods that change money, items or speed, so an honest player could lose progress.
+>
+> Start in report-only mode (the default) for a few sessions and check the log before turning reactions on. Experimental features are more likely to flag honest players.
+>
+> If the mod got it wrong, open the Log tab and press Undo, or run `svguard undo` in the SMAPI console. Some things can't be restored, such as a crop that was already harvested.
+
 A SMAPI mod for multiplayer Stardew Valley 1.6. It runs on the host, notices when a farmhand is using cheats (CJB Cheats Menu and similar), tells you why, and can optionally undo part of what the cheat did to the shared farm.
 
 Only the host needs it. It starts in report-only mode: every reaction is off until you turn it on, and it never kicks anyone by itself.
